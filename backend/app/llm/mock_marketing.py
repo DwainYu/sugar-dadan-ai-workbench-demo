@@ -30,6 +30,12 @@ def _text(facts: dict[str, object], key: str) -> str:
     return value if isinstance(value, str) else ""
 
 
+def _plain(line: str) -> str:
+    """去掉明细行的"标签："前缀，让文案读起来自然。"""
+    label, separator, rest = line.partition("：")
+    return rest if separator and len(label) <= 6 else line
+
+
 def _highlights(facts: dict[str, object]) -> list[str]:
     value = facts.get("highlights", [])
     return (
@@ -44,7 +50,9 @@ def _compose(scene: str, facts: dict[str, object]) -> str:
     highlights = _highlights(facts)
     price, offer, period = (_text(facts, key) for key in ("price", "offer", "period"))
 
-    about = f"{name}，{'，'.join(highlights)}。" if highlights else f"{name}。"
+    about = (
+        f"{name}，{'，'.join(_plain(item) for item in highlights)}。" if highlights else f"{name}。"
+    )
     if scene == "video":
         return "\n".join(
             line

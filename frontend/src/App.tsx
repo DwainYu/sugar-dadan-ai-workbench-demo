@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import './App.css'
 import './styles/ui.css'
 import { HomePage } from './features/home/HomePage'
+import { MarketingPage } from './features/marketing/MarketingPage'
 import { KnowledgePage } from './features/knowledge/KnowledgePage'
 import { href, PAGE_TITLES, useHashRoute, type RouteName } from './shared/hooks/useHashRoute'
 import { MetaProvider } from './shared/meta/MetaProvider'
@@ -38,6 +39,7 @@ function ModeChip() {
 const NAV_ITEMS = [
   { name: 'home', label: '工作台' },
   { name: 'knowledge', label: '知识助手' },
+  { name: 'marketing', label: '文案助手' },
 ] as const satisfies readonly { name: RouteName; label: string }[]
 
 function Shell() {
@@ -92,6 +94,7 @@ function Shell() {
       <main id="main" className="page" tabIndex={-1} ref={mainRef}>
         {route.name === 'home' && <HomePage />}
         {route.name === 'knowledge' && <KnowledgePage />}
+        {route.name === 'marketing' && <MarketingPage />}
       </main>
 
       <footer className="footer">

@@ -23,6 +23,9 @@ router = APIRouter(prefix="/marketing", tags=["marketing"])
 
 PRICE_LABEL = "价格"
 LABEL_SEPARATOR = "："
+# 适合当"卖点"带入文案的条目明细。保质期、储存方式、过敏原是必须准确的信息，
+# 但不适合直接当宣传语，所以不放进卖点——它们仍然留在知识库条目里可查。
+SALES_LABELS = ("规格", "食用提示")
 
 
 def get_knowledge_base(request: Request) -> KnowledgeBase:
@@ -65,13 +68,15 @@ def _catalog_item(document: KnowledgeDocument) -> CatalogItem:
         document_id=document.id,
         name=document.title,
         price=_detail(document, PRICE_LABEL),
-        highlights=[
-            line
-            for line in document.details
-            if not line.startswith(f"{PRICE_LABEL}{LABEL_SEPARATOR}")
-        ],
+        highlights=[line for line in document.details if _label_of(line) in SALES_LABELS],
         source=document.source,
     )
+
+
+def _label_of(line: str) -> str:
+    """明细行开头"标签："里的标签；没有标签时返回空串。"""
+    label, separator, _ = line.partition(LABEL_SEPARATOR)
+    return label if separator else ""
 
 
 def _detail(document: KnowledgeDocument, label: str) -> str:

@@ -5,14 +5,14 @@ import { useEffect, useState } from 'react'
  * 其余 hash（例如"跳到主要内容"的 `#main`）保留浏览器原生行为。
  * 路径与查询串分开解析，例如 `#/knowledge?q=吐司` → name 为 knowledge，q 为“吐司”。
  */
-export type RouteName = 'home' | 'knowledge'
+export type RouteName = 'home' | 'knowledge' | 'marketing'
 
 export interface Route {
   name: RouteName
   query: Readonly<Record<string, string>>
 }
 
-const ROUTE_NAMES: ReadonlySet<string> = new Set<RouteName>(['home', 'knowledge'])
+const ROUTE_NAMES: ReadonlySet<string> = new Set<RouteName>(['home', 'knowledge', 'marketing'])
 
 export function parseHash(hash: string): Route {
   if (!hash.startsWith('#/')) return { name: 'home', query: {} }
@@ -40,6 +40,7 @@ export function useHashRoute(): Route {
 export const PAGE_TITLES: Readonly<Record<RouteName, string>> = {
   home: '工作台',
   knowledge: '门店知识助手',
+  marketing: '营销文案助手',
 }
 
 /** 生成站内链接的 hash 地址。 */

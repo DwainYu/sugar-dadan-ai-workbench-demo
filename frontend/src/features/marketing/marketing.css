@@ -1,0 +1,130 @@
+/* 文案助手页面：左边填写事实，右边文案与校验。 */
+
+.mk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.facts__title,
+.sheet__title {
+  font-size: var(--text-section);
+  font-weight: 600;
+  margin-block-end: var(--space-4);
+}
+
+/* ---------- 填写事实 ---------- */
+
+.facts {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.facts .textarea--short {
+  min-block-size: 4.25rem;
+}
+
+.facts .button {
+  margin-block-start: var(--space-2);
+}
+
+/* ---------- 文案：黄油纸 ---------- */
+
+.sheet {
+  min-block-size: 18rem;
+}
+
+.sheet__empty {
+  padding: var(--space-8) var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.sheet__pending {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+}
+
+.sheet__note {
+  display: block;
+  margin-block-end: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 3px solid var(--ok-fg);
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  font-size: var(--text-small);
+}
+
+.sheet__label {
+  margin-block-end: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.paper {
+  padding: var(--space-5);
+  border: 1px solid var(--butter-line);
+  border-radius: var(--radius);
+  background: var(--butter);
+}
+
+/* 短视频脚本是分行的，保留换行 */
+.paper__text {
+  white-space: pre-line;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.sheet__warning {
+  margin-block-start: var(--space-3);
+  font-size: var(--text-small);
+  color: var(--warn-fg);
+}
+
+/* ---------- 校验 ---------- */
+
+.check {
+  margin-block-start: var(--space-4);
+}
+
+.check__title {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-block-end: var(--space-2);
+}
+
+.check__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  line-height: 1.75;
+}
+
+.check__heading {
+  margin-block-start: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.check__list {
+  margin-block-start: var(--space-1);
+  padding-inline-start: var(--space-5);
+  line-height: 1.8;
+}
+
+/* ---------- 窄屏：两栏改为单栏 ---------- */
+
+@media (max-width: 60rem) {
+  .mk-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
