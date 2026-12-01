@@ -97,6 +97,8 @@ class DraftRepository:
         """新建一份草稿。给了 lineage_id 就作为它的下一个版本，否则开一条新的。"""
         now = _now()
         with closing(self._connect()) as connection, connection:
+            # 取 MAX(version)+1 再插入要在一个写锁内完成，否则并发重建版本号会撞 UNIQUE。
+            connection.execute("BEGIN IMMEDIATE")
             version = 1
             if lineage_id is None:
                 lineage_id = uuid.uuid4().hex

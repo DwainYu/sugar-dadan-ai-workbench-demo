@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError, get, post, type Schemas } from '../../shared/api/client'
 import { Spinner } from '../../components/Spinner'
 
@@ -67,7 +67,7 @@ function useAsk() {
   const [state, setState] = useState<QaState>({ phase: 'idle' })
   const controller = useRef<AbortController | null>(null)
 
-  const ask = (question: string) => {
+  const ask = useCallback((question: string) => {
     controller.current?.abort()
     const current = new AbortController()
     controller.current = current
@@ -87,7 +87,7 @@ function useAsk() {
           message: error instanceof ApiError ? error.message : '请求没有成功，请稍后重试',
         }),
     )
-  }
+  }, [])
 
   useEffect(() => () => controller.current?.abort(), [])
   return { state, ask }
@@ -271,11 +271,10 @@ function questionFromAddress(): string | null {
 export function KnowledgeQa() {
   const { state, ask } = useAsk()
   const suggestions = useSuggestions()
-  const askedOnEntry = useRef(false)
 
+  // ask 用 useCallback 固定身份，这个 effect 每次挂载只跑一次（StrictMode 的开发期
+  // 双挂载会跑两次：第一次的请求被卸载清理中止，第二次重新发起，结果正好落在第二次上）。
   useEffect(() => {
-    if (askedOnEntry.current) return
-    askedOnEntry.current = true
     const question = questionFromAddress()
     if (question) ask(question)
   }, [ask])

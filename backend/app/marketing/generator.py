@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from app.llm.base import LLMClient, LLMRequest
-from app.llm.errors import LLMBadOutputError
+from app.llm.errors import LLMBadOutputError, LLMProviderError, LLMTimeoutError
 from app.llm.output import parse_json_object
 from app.marketing.prompts import REPAIR_USER_TEMPLATE, SYSTEM_PROMPT, USER_TEMPLATE
 from app.marketing.validator import FactSheet, ValidationIssue, ValidationStatus, validate_copy
@@ -89,6 +89,10 @@ def _facts_text(facts: FactSheet) -> str:
         )
         if value
     ]
+    # 备注是店员"其他想写进去的内容"，同样是允许使用的事实，必须进提示词，
+    # 否则填了也不会出现在文案里（模型看不到），与表单承诺不符。
+    if facts.note:
+        lines.append(f"备注：{facts.note}")
     return "\n".join(lines)
 
 
@@ -161,7 +165,12 @@ def generate_copy(payload: GenerateInput, llm: LLMClient) -> GenerateResult:
     if result.status == "passed":
         return GenerateResult("passed", copy, result.issues)
 
-    repaired = _parse(llm.complete(_repair_request(request, payload, facts, result.issues)))
+    try:
+        repaired = _parse(llm.complete(_repair_request(request, payload, facts, result.issues)))
+    except (LLMTimeoutError, LLMProviderError, LLMBadOutputError):
+        # 修正这一趟失败时，不要把已经拿到的初稿丢掉：初稿仍然是有问题的草稿，
+        # 交给店员核对（needs_review）比直接报错、什么都不给更有用。
+        return GenerateResult(result.status, copy, result.issues)
     repaired_result = validate_copy(repaired, facts)
     return GenerateResult(
         repaired_result.status,

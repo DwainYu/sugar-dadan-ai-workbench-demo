@@ -99,7 +99,9 @@ function Shell() {
 
       <footer className="footer">
         <div className="footer__inner">
-          <p>本项目是个人作品集演示，不是糖大丹官方产品，也未接入任何真实企业系统。</p>
+          <p>
+            本项目是个人作品集演示，不是糖大丹官方产品，也未接入任何真实企业系统。答案与文案仅供参考，请以门店最新公告为准。
+          </p>
           <a href="/api/docs">接口文档</a>
         </div>
       </footer>

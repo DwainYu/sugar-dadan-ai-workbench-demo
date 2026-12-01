@@ -1,5 +1,13 @@
 import { describeMode, useMeta } from '../../shared/meta/metaContext'
+import { href } from '../../shared/hooks/useHashRoute'
 import { Spinner } from '../../components/Spinner'
+
+/** 首屏就能点的示例问题：点了直接进知识助手并自动提问。 */
+const SAMPLE_QUESTIONS = [
+  '云朵芝士吐司多少钱',
+  '葡式蛋挞的保质期是多久',
+  '闭店要检查哪些项目',
+] as const
 
 /** 当前环境：模型模式、知识库规模、免责声明。后端连不上时给出排查方向。 */
 function Environment() {
@@ -67,6 +75,30 @@ export function HomePage() {
             问一句，就有依据。
           </h1>
           <p className="board__lead">门店的知识查询和营销文案，放在同一个台面上。</p>
+
+          <nav className="board__menu" aria-label="选择功能">
+            <a className="board__entry" href={href('knowledge')}>
+              <span className="board__entry-name">门店知识助手</span>
+              <span className="board__entry-desc">查价格、保质期、操作规范，答案带来源</span>
+            </a>
+            <a className="board__entry" href={href('marketing')}>
+              <span className="board__entry-name">AI 营销文案助手</span>
+              <span className="board__entry-desc">朋友圈 / 社群 / 短视频脚本，写前先核对事实</span>
+            </a>
+          </nav>
+
+          <div className="board__asks">
+            <p className="board__asks-label">试试这样问</p>
+            <ul className="board__ask-list">
+              {SAMPLE_QUESTIONS.map((question) => (
+                <li key={question}>
+                  <a className="board__ask" href={`#/knowledge?q=${encodeURIComponent(question)}`}>
+                    {question}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 

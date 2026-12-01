@@ -100,7 +100,9 @@ async function writeToClipboard(value: string): Promise<boolean> {
 
 export function CopySheet({ sheet, sceneName }: { sheet: Workbench; sceneName: string }) {
   const { draft, text, dirty, busy, message, versions, flash, actions } = sheet
-  const [acknowledged, setAcknowledged] = useState(false)
+  // 记"确认过的是哪一段正文"，而不是一个布尔值：正文一变（编辑、保存后内容变化），
+  // 确认自动失效，避免把没重新核对过的新正文直接复制出去。
+  const [acknowledgedFor, setAcknowledgedFor] = useState<string | null>(null)
   const [confirmingClear, setConfirmingClear] = useState(false)
   const copyButton = useRef<HTMLButtonElement | null>(null)
   const copyTip = useRef<HTMLOutputElement | null>(null)
@@ -115,15 +117,16 @@ export function CopySheet({ sheet, sceneName }: { sheet: Workbench; sceneName: s
   )
 
   if (!draft) {
-    if (busy === 'generating') {
+    if (busy === 'generating' || busy === 'loading') {
+      const label = busy === 'generating' ? '正在生成文案' : '正在读取上次草稿'
       return (
         <section className="sheet" aria-labelledby="copy-title">
           <h2 id="copy-title" className="sheet__title">
             文案
           </h2>
           <p className="sheet__pending">
-            <Spinner label="正在生成文案" />
-            正在生成，通常需要几秒钟…
+            <Spinner label={label} />
+            {busy === 'generating' ? '正在生成，通常需要几秒钟…' : '正在读取上次草稿…'}
           </p>
         </section>
       )
@@ -146,7 +149,7 @@ export function CopySheet({ sheet, sceneName }: { sheet: Workbench; sceneName: s
     return <EmptySheet />
   }
 
-  const canCopy = !dirty && (draft.status === 'passed' || acknowledged)
+  const canCopy = !dirty && (draft.status === 'passed' || acknowledgedFor === text)
   const needsAcknowledgement = draft.status === 'needs_review' && !dirty
 
   const report = (ok: boolean) => {
@@ -220,6 +223,7 @@ export function CopySheet({ sheet, sceneName }: { sheet: Workbench; sceneName: s
         className="paper paper__editor"
         aria-label="文案内容"
         value={text}
+        maxLength={4000}
         spellCheck={false}
         onChange={(event) => actions.setText(event.target.value)}
       />
@@ -239,8 +243,8 @@ export function CopySheet({ sheet, sceneName }: { sheet: Workbench; sceneName: s
           <label className="sheet__ack">
             <input
               type="checkbox"
-              checked={acknowledged}
-              onChange={(event) => setAcknowledged(event.target.checked)}
+              checked={acknowledgedFor === text}
+              onChange={(event) => setAcknowledgedFor(event.target.checked ? text : null)}
             />
             我已逐项核对过价格和优惠
           </label>
@@ -264,7 +268,8 @@ export function CopySheet({ sheet, sceneName }: { sheet: Workbench; sceneName: s
           type="button"
           className="button button--secondary"
           onClick={actions.regenerate}
-          disabled={busy !== null}
+          disabled={busy !== null || dirty}
+          title={dirty ? '先保存或撤销修改，再重新生成' : undefined}
         >
           重新生成
         </button>
@@ -324,7 +329,8 @@ export function CopySheet({ sheet, sceneName }: { sheet: Workbench; sceneName: s
                   className={current ? 'version version--current' : 'version'}
                   aria-current={current ? 'true' : undefined}
                   onClick={() => actions.selectVersion(version.id)}
-                  disabled={busy !== null}
+                  disabled={busy !== null || dirty}
+                  title={dirty ? '先保存或撤销修改，再切换版本' : undefined}
                 >
                   第 {version.version} 版{current ? '（当前）' : ''}
                 </button>

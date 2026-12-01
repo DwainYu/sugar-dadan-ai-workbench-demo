@@ -54,6 +54,9 @@ export function useMarketingDraft(): Workbench {
   const [flash, setFlash] = useState<string | null>(null)
   const lastFacts = useRef<FactSheet | null>(null)
   const flashTimer = useRef<number | null>(null)
+  // 用户是否已经开始操作。用于防止"刷新后恢复上次草稿"的慢请求覆盖掉
+  // 用户刚生成/刚切换的新草稿。
+  const acted = useRef(false)
 
   const announce = useCallback((note: string) => {
     setFlash(note)
@@ -84,6 +87,7 @@ export function useMarketingDraft(): Workbench {
 
   const generate = useCallback(
     (facts: FactSheet) => {
+      acted.current = true
       lastFacts.current = facts
       setFieldErrors({})
       setMessage(null)
@@ -113,6 +117,7 @@ export function useMarketingDraft(): Workbench {
 
   const save = useCallback(() => {
     if (!draft) return
+    acted.current = true
     setBusy('saving')
     setMessage(null)
     saveDraft(draft.id, text).then(
@@ -130,6 +135,7 @@ export function useMarketingDraft(): Workbench {
 
   const regenerate = useCallback(() => {
     if (!draft) return
+    acted.current = true
     setBusy('regenerating')
     setMessage(null)
     regenerateDraft(draft.id).then(
@@ -148,6 +154,7 @@ export function useMarketingDraft(): Workbench {
   const selectVersion = useCallback(
     (id: number) => {
       if (draft && id === draft.id) return
+      acted.current = true
       setBusy('loading')
       setMessage(null)
       getDraft(id).then(
@@ -166,6 +173,7 @@ export function useMarketingDraft(): Workbench {
   )
 
   const clearHistory = useCallback(() => {
+    acted.current = true
     setBusy('clearing')
     setMessage(null)
     clearDrafts().then(
@@ -188,7 +196,7 @@ export function useMarketingDraft(): Workbench {
     let alive = true
     listDrafts().then(
       (all) => {
-        if (!alive) return
+        if (!alive || acted.current) return
         const latest = all[0]
         if (!latest) {
           setBusy(null)
@@ -196,7 +204,7 @@ export function useMarketingDraft(): Workbench {
         }
         getDraft(latest.id).then(
           (full) => {
-            if (!alive) return
+            if (!alive || acted.current) return
             setBusy(null)
             setDraft(full)
             setText(full.text)

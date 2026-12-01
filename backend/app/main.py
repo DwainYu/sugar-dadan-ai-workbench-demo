@@ -69,7 +69,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     try:
         app.state.knowledge = KnowledgeBase.load(settings.knowledge_dir)
     except KnowledgeBaseError as error:
-        raise LLMConfigError(str(error)) from error
+        # 与模型配置共用一种启动失败类型，但消息要讲清楚是知识库的问题，
+        # 免得排查时误以为密钥或模型名配错了。
+        raise LLMConfigError(f"知识库加载失败：{error}") from error
     # 草稿仓库：启动时建表（目录不存在会自动创建）。数据库文件在 var/ 下，已在 .gitignore 中忽略。
     app.state.drafts = DraftRepository(settings.database_path)
 

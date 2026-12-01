@@ -151,3 +151,25 @@ def test_fact_sheet_is_built_from_the_input() -> None:
     assert sheet.product_name == "云朵芝士吐司"
     assert sheet.highlights == ("每袋 6 片", "含芝士")
     assert sheet.note == ""
+
+
+def test_note_is_sent_to_the_model_as_a_fact() -> None:
+    """备注也是店员填写的事实，必须进提示词，否则填了也不会出现在文案里。"""
+    model = scripted(reply(GOOD))
+
+    generate_copy(replace(FACTS, note="只在本店有售"), model)
+
+    assert "备注：只在本店有售" in model.requests[0].user
+    assert model.requests[0].context["facts"]["note"] == "只在本店有售"
+
+
+def test_repair_call_failure_keeps_the_first_draft_for_review() -> None:
+    """修正这一趟失败时，不丢掉已经拿到的初稿，而是交回给人核对。"""
+    model = scripted(reply(MADE_UP), LLMTimeoutError("超时"))
+
+    result = generate_copy(FACTS, model)
+
+    assert result.status == "needs_review"
+    assert result.copy == MADE_UP
+    assert result.repaired is False
+    assert len(model.requests) == 2

@@ -39,7 +39,6 @@ export function useMarketingOptions() {
   const [scenes, setScenes] = useState<Scene[]>(DEFAULT_SCENES)
   const [style, setStyle] = useState<StyleOptions>(DEFAULT_STYLE)
   const [catalog, setCatalog] = useState<Loaded<CatalogItem>>({ status: 'ready', items: [] })
-  const [catalogLoaded, setCatalogLoaded] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -57,16 +56,14 @@ export function useMarketingOptions() {
       (body) => {
         if (!alive()) return
         setCatalog({ status: 'ready', items: body })
-        setCatalogLoaded(true)
       },
       (error: unknown) => {
         if (!alive()) return
         setCatalog({ status: 'error', message: messageOf(error) })
-        setCatalogLoaded(true)
       },
     )
     return () => controller.abort()
   }, [])
 
-  return { scenes, style, catalog, catalogLoaded }
+  return { scenes, style, catalog }
 }

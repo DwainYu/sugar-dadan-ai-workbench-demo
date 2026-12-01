@@ -6,6 +6,12 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { EMPTY_FACTS, type CatalogItem, type FactSheet } from './types'
 import type { Scene, StyleOptions } from './useMarketingOptions'
 
+/** 把目录里的"标签：内容"行还原成"内容"，例如"规格：400 克/袋" → "400 克/袋"。 */
+function stripLabel(line: string): string {
+  const separator = line.indexOf('：')
+  return separator > 0 && separator <= 6 ? line.slice(separator + 1) : line
+}
+
 export interface FactFormProps {
   scenes: Scene[]
   style: StyleOptions
@@ -127,8 +133,10 @@ export function FactForm({ scenes, style, catalog, busy, fieldErrors, onGenerate
         : undefined
     if (!item) return
     setFacts((previous) => ({ ...previous, product_name: item.name, price: item.price }))
-    // 目录里的卖点以"标签：内容"的行给出；带进来时去掉标签
-    if (item.highlights.length) setHighlightsText(item.highlights.join('\n'))
+    // 目录里的卖点以"标签：内容"的行给出；带进来时去掉标签，只留内容
+    if (item.highlights.length) {
+      setHighlightsText(item.highlights.map(stripLabel).join('\n'))
+    }
   }
 
   // 空白商品名称的原生 required 拦不住，这里自己判断

@@ -64,8 +64,13 @@ _HTTP_CODES = {404: "not_found", 405: "method_not_allowed", 415: "unsupported_me
 
 def _describe_validation_error(error: dict[str, Any]) -> dict[str, str]:
     """把校验器的英文提示翻译成使用者能看懂的一句话，并指出是哪个字段。"""
-    # FastAPI 把查询参数记在 "query" 下面；前端只需要字段名本身
-    location = [part for part in error.get("loc", ()) if part not in ("body", "query")]
+    # FastAPI 把查询参数记在 "query" 下面；列表字段会附带数字下标（如 highlights.0），
+    # 前端只需要字段名本身，所以把这两类都去掉。
+    location = [
+        part
+        for part in error.get("loc", ())
+        if part not in ("body", "query") and not isinstance(part, int)
+    ]
     field = ".".join(str(part) for part in location)
     template = _VALIDATION_MESSAGES.get(error.get("type", ""))
     if template:

@@ -138,6 +138,18 @@ def test_overlong_fields_are_rejected(client: TestClient) -> None:
     assert response.json()["error"]["details"][0]["field"] == "price"
 
 
+def test_list_item_error_points_at_the_list_field_not_the_index(client: TestClient) -> None:
+    """列表字段的校验错误应落在 highlights 上，不能把数字下标暴露成字段名。"""
+    response = client.post(
+        "/api/marketing/generate",
+        json={"scene": "moments", "product_name": "吐司", "highlights": [""]},
+    )
+
+    assert response.status_code == 422
+    fields = {detail["field"] for detail in response.json()["error"]["details"]}
+    assert fields == {"highlights"}
+
+
 def test_model_failures_use_the_shared_error_format(client: TestClient) -> None:
     app = client.app
     assert isinstance(app, FastAPI)

@@ -29,6 +29,8 @@ STEPS: list[tuple[str, Path, list[list[str]]]] = [
     ("后端 格式 ruff format", BACKEND, [[PY, "-m", "ruff", "format", "--check", "."]]),
     ("后端 类型检查 mypy", BACKEND, [[PY, "-m", "mypy"]]),
     ("后端 测试 pytest", BACKEND, [[PY, "-m", "pytest"]]),
+    ("知识问答 离线评测（Mock）", BACKEND, [[PY, "scripts/eval_knowledge.py"]]),
+    ("仓库 密钥与敏感信息扫描", ROOT, [[PY, str(ROOT / "scripts" / "scan_secrets.py")]]),
     ("前端 格式 prettier", FRONTEND, [npx("prettier", "--check", ".")]),
     ("前端 代码规范 oxlint", FRONTEND, [npx("oxlint")]),
     ("前端 类型检查 tsc", FRONTEND, [npx("tsc", "-b")]),

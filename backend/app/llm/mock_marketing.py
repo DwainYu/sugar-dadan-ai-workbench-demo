@@ -48,7 +48,7 @@ def _highlights(facts: dict[str, object]) -> list[str]:
 def _compose(scene: str, facts: dict[str, object]) -> str:
     name = _text(facts, "product_name")
     highlights = _highlights(facts)
-    price, offer, period = (_text(facts, key) for key in ("price", "offer", "period"))
+    price, offer, period, note = (_text(facts, key) for key in ("price", "offer", "period", "note"))
 
     about = (
         f"{name}，{'，'.join(_plain(item) for item in highlights)}。" if highlights else f"{name}。"
@@ -64,6 +64,7 @@ def _compose(scene: str, facts: dict[str, object]) -> str:
                 if offer and period
                 else (f"口播：{offer}。" if offer else ""),
                 f"字幕：{offer}" if offer else "",
+                f"字幕：{note}" if note else "",
             )
             if line
         )
@@ -75,6 +76,7 @@ def _compose(scene: str, facts: dict[str, object]) -> str:
                 f"今天推荐 {about}",
                 f"{price}。" if price else "",
                 f"{offer}，{period}。" if offer else "",
+                f"{note}。" if note else "",
                 "到店记得跟店员说一声",
             )
             if line
@@ -84,6 +86,7 @@ def _compose(scene: str, facts: dict[str, object]) -> str:
         for line in (
             f"{about}{price + '。' if price else ''}",
             f"{offer}，{period}。" if offer else "",
+            f"{note}。" if note else "",
             "#糖大丹 #今日现烤",
         )
         if line

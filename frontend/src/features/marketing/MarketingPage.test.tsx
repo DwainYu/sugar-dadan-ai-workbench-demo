@@ -141,7 +141,7 @@ describe('文案助手', () => {
     renderPage()
 
     await screen.findByRole('radio', { name: '社群推广' })
-    expect(sheet()).toHaveTextContent('还没有文案')
+    await waitFor(() => expect(sheet()).toHaveTextContent('还没有文案'))
     expect(screen.getByRole('radio', { name: '朋友圈' })).toBeChecked()
     expect(screen.getByRole('radio', { name: '短视频脚本' })).toBeInTheDocument()
   })
@@ -217,6 +217,38 @@ describe('文案助手', () => {
       .setup()
       .click(screen.getByRole('checkbox', { name: '我已逐项核对过价格和优惠' }))
     expect(screen.getByRole('button', { name: '复制' })).toBeEnabled()
+  })
+
+  it('保存后正文变了，之前的核对勾选失效，要重新确认才能复制', async () => {
+    const EDITED = '全场 5 折！欢迎到店！'
+    const afterSave = makeDraft({
+      text: EDITED,
+      status: 'needs_review',
+      validation: { status: 'needs_review', issues: NEEDS_REVIEW.validation.issues },
+    })
+    const stub = stubApi(() => Response.json(NEEDS_REVIEW))
+    stub.on('PATCH /api/marketing/drafts/1', () => Response.json(afterSave))
+    renderPage()
+    await screen.findByRole('button', { name: '生成文案' })
+    const user = userEvent.setup()
+
+    await user.type(screen.getByRole('textbox', { name: '商品名称' }), '云朵芝士吐司')
+    await clickGenerate()
+    await waitFor(() => expect(editor()).toHaveValue(NEEDS_REVIEW_TEXT))
+
+    // 先确认一次，复制可用
+    await user.click(screen.getByRole('checkbox', { name: '我已逐项核对过价格和优惠' }))
+    expect(screen.getByRole('button', { name: '复制' })).toBeEnabled()
+
+    // 改写正文并保存，保存后仍是 needs_review，但内容已不是之前确认过的那段
+    await user.clear(editor())
+    await user.type(editor(), EDITED)
+    await user.click(screen.getByRole('button', { name: '保存' }))
+    await waitFor(() => expect(editor()).toHaveValue(EDITED))
+
+    const checkbox = screen.getByRole('checkbox', { name: '我已逐项核对过价格和优惠' })
+    expect(checkbox).not.toBeChecked()
+    expect(screen.getByRole('button', { name: '复制' })).toBeDisabled()
   })
 
   it('修正过一次才通过的文案会注明', async () => {

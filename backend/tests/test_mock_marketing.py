@@ -74,3 +74,11 @@ def test_mock_output_is_json_with_a_copy_field() -> None:
     output = MockLLMClient().complete(request)
 
     assert '"copy"' in output
+
+
+@pytest.mark.parametrize("scene", ["moments", "group", "video"])
+def test_note_appears_in_generated_copy(scene: str) -> None:
+    result = generate_copy(replace(in_scene(scene), note="只在下午三点出炉"), MockLLMClient())
+
+    assert "只在下午三点出炉" in result.copy
+    assert result.status == "passed"

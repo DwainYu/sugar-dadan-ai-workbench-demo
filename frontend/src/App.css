@@ -169,6 +169,77 @@
   max-inline-size: 42ch;
 }
 
+/* 首屏两行入口：菜单项，不是卡片 */
+.board__menu {
+  margin-block-start: var(--space-6);
+  max-inline-size: 46rem;
+  border-block: 1px solid var(--chalkboard-line);
+}
+
+.board__entry {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-2);
+  color: var(--chalk);
+  text-decoration: none;
+}
+
+.board__entry + .board__entry {
+  border-block-start: 1px solid var(--chalkboard-line);
+}
+
+.board__entry:hover {
+  background: var(--chalkboard-hover);
+}
+
+.board__entry-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.board__entry-desc {
+  color: var(--chalk-soft);
+  font-size: var(--text-small);
+  text-align: end;
+}
+
+/* 首屏示例问题：点一下进入知识助手并自动提问 */
+.board__asks {
+  margin-block-start: var(--space-6);
+  max-inline-size: 46rem;
+}
+
+.board__asks-label {
+  font-size: var(--text-small);
+  color: var(--chalk-soft);
+  margin-block-end: var(--space-2);
+}
+
+.board__ask-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__ask {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--chalkboard-line);
+  border-radius: 999px;
+  color: var(--chalk);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+
+.board__ask:hover {
+  background: var(--chalkboard-hover);
+}
+
 /* ---------- 页面内容区 ---------- */
 .page {
   flex: 1;
