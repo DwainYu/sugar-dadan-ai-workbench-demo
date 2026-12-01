@@ -91,7 +91,12 @@
         },
         "required": [
           "question",
-          "status"
+          "status",
+          "answer",
+          "sources",
+          "checked",
+          "reason",
+          "candidates"
         ],
         "title": "AskResponse",
         "type": "object"
@@ -186,6 +191,7 @@
           "summary",
           "source",
           "updated_at",
+          "matched_terms",
           "details"
         ],
         "title": "DocumentDetailResponse",
@@ -330,7 +336,8 @@
           "keywords",
           "summary",
           "source",
-          "updated_at"
+          "updated_at",
+          "matched_terms"
         ],
         "title": "DocumentSummary",
         "type": "object"

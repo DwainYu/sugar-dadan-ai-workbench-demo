@@ -3,10 +3,21 @@
 from datetime import date
 from enum import StrEnum
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class DocumentSummary(BaseModel):
+class Response(BaseModel):
+    """接口响应的基类。
+
+    响应里带默认值的字段（空列表、空字符串）后端总会返回。OpenAPI 默认把带默认值的字段
+    标成“可能没有”，前端类型里就成了可选，到处都要写兜底。这里让响应模型在契约里
+    把这些字段标成必有——契约如实描述后端的行为。
+    """
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+
+class DocumentSummary(Response):
     """知识条目的摘要，用于知识库浏览列表。"""
 
     id: str
@@ -26,7 +37,7 @@ class DocumentDetailResponse(DocumentSummary):
     details: list[str]
 
 
-class DocumentListResponse(BaseModel):
+class DocumentListResponse(Response):
     category: str | None
     q: str | None
     total: int
@@ -51,7 +62,7 @@ class AskRequest(BaseModel):
         return value
 
 
-class DocumentRef(BaseModel):
+class DocumentRef(Response):
     """一条知识的身份信息，足以在界面上显示并链接到条目全文。"""
 
     id: str
@@ -61,7 +72,7 @@ class DocumentRef(BaseModel):
     source: str
 
 
-class AnswerSource(BaseModel):
+class AnswerSource(Response):
     """回答里的一处引用：第几号、指向哪条知识、摘录了哪句原文。"""
 
     n: int
@@ -70,7 +81,7 @@ class AnswerSource(BaseModel):
     quote: str
 
 
-class Suggestion(BaseModel):
+class Suggestion(Response):
     label: str
     question: str
 
@@ -81,7 +92,7 @@ class AnswerStatus(StrEnum):
     BLOCKED = "blocked"
 
 
-class AskResponse(BaseModel):
+class AskResponse(Response):
     question: str
     status: AnswerStatus
     # 仅 answered 时有内容

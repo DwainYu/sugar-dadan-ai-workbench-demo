@@ -72,7 +72,7 @@ function Entry({ item }: { item: DocumentSummary }) {
       <summary className="kb-entry__summary">
         <span className="kb-entry__kind">{KIND_LABELS[item.kind] ?? item.kind}</span>
         <span className="kb-entry__title">{item.title}</span>
-        {(item.matched_terms ?? []).map((term) => (
+        {item.matched_terms.map((term) => (
           <span key={term} className="kb-entry__match">
             命中：{term}
           </span>

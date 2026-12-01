@@ -142,9 +142,9 @@ export interface components {
              */
             answer: string;
             /** Candidates */
-            candidates?: components["schemas"]["DocumentRef"][];
+            candidates: components["schemas"]["DocumentRef"][];
             /** Checked */
-            checked?: components["schemas"]["DocumentRef"][];
+            checked: components["schemas"]["DocumentRef"][];
             /** Question */
             question: string;
             /**
@@ -153,7 +153,7 @@ export interface components {
              */
             reason: string;
             /** Sources */
-            sources?: components["schemas"]["AnswerSource"][];
+            sources: components["schemas"]["AnswerSource"][];
             status: components["schemas"]["AnswerStatus"];
         };
         /** CategoryCount */
@@ -180,7 +180,7 @@ export interface components {
             /** Kind */
             kind: string;
             /** Matched Terms */
-            matched_terms?: string[];
+            matched_terms: string[];
             /** Source */
             source: string;
             /** Summary */
@@ -236,7 +236,7 @@ export interface components {
             /** Kind */
             kind: string;
             /** Matched Terms */
-            matched_terms?: string[];
+            matched_terms: string[];
             /** Source */
             source: string;
             /** Summary */
