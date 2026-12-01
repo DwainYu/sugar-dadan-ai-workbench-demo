@@ -112,10 +112,10 @@ class SearchIndex:
                 / (term_frequency[term] + length_factor)
                 for term in matched
             }
+            headline = self._headline_terms[position]
             total = _alternative_score(weights, subjects) + sum(
                 self._aspect_score(weights, aspect) for aspect in aspects
             )
-            headline = self._headline_terms[position]
             scored.append(
                 ScoredDocument(
                     document=self._documents[position],

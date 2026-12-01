@@ -1,6 +1,101 @@
 {
   "components": {
     "schemas": {
+      "AnswerSource": {
+        "description": "回答里的一处引用：第几号、指向哪条知识、摘录了哪句原文。",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentRef"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "n",
+          "document",
+          "quote"
+        ],
+        "title": "AnswerSource",
+        "type": "object"
+      },
+      "AnswerStatus": {
+        "enum": [
+          "answered",
+          "not_found",
+          "blocked"
+        ],
+        "title": "AnswerStatus",
+        "type": "string"
+      },
+      "AskRequest": {
+        "properties": {
+          "question": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AskRequest",
+        "type": "object"
+      },
+      "AskResponse": {
+        "properties": {
+          "answer": {
+            "default": "",
+            "title": "Answer",
+            "type": "string"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentRef"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "checked": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentRef"
+            },
+            "title": "Checked",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AnswerStatus"
+          }
+        },
+        "required": [
+          "question",
+          "status"
+        ],
+        "title": "AskResponse",
+        "type": "object"
+      },
       "CategoryCount": {
         "properties": {
           "code": {
@@ -139,6 +234,40 @@
           "items"
         ],
         "title": "DocumentListResponse",
+        "type": "object"
+      },
+      "DocumentRef": {
+        "description": "一条知识的身份信息，足以在界面上显示并链接到条目全文。",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "category_name": {
+            "title": "Category Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "category_name",
+          "source"
+        ],
+        "title": "DocumentRef",
         "type": "object"
       },
       "DocumentSummary": {
@@ -312,6 +441,24 @@
         "title": "MetaResponse",
         "type": "object"
       },
+      "Suggestion": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "question"
+        ],
+        "title": "Suggestion",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -378,6 +525,48 @@
         "summary": "Health",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/api/knowledge/ask": {
+      "post": {
+        "description": "回答一个问题。模型的回答一律经过校验才会下发；模型失败由统一错误处理映射为 502/504。",
+        "operationId": "ask_api_knowledge_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask",
+        "tags": [
+          "knowledge"
         ]
       }
     },
@@ -485,6 +674,31 @@
           }
         },
         "summary": "Get Document",
+        "tags": [
+          "knowledge"
+        ]
+      }
+    },
+    "/api/knowledge/suggestions": {
+      "get": {
+        "operationId": "suggestions_api_knowledge_suggestions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Suggestion"
+                  },
+                  "title": "Response Suggestions Api Knowledge Suggestions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Suggestions",
         "tags": [
           "knowledge"
         ]

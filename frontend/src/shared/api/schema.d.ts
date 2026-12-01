@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/knowledge/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description 回答一个问题。模型的回答一律经过校验才会下发；模型失败由统一错误处理映射为 502/504。
+         */
+        post: operations["ask_api_knowledge_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/knowledge/documents": {
         parameters: {
             query?: never;
@@ -55,6 +75,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/knowledge/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggestions */
+        get: operations["suggestions_api_knowledge_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meta": {
         parameters: {
             query?: never;
@@ -76,6 +113,49 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AnswerSource
+         * @description 回答里的一处引用：第几号、指向哪条知识、摘录了哪句原文。
+         */
+        AnswerSource: {
+            document: components["schemas"]["DocumentRef"];
+            /** N */
+            n: number;
+            /** Quote */
+            quote: string;
+        };
+        /**
+         * AnswerStatus
+         * @enum {string}
+         */
+        AnswerStatus: "answered" | "not_found" | "blocked";
+        /** AskRequest */
+        AskRequest: {
+            /** Question */
+            question: string;
+        };
+        /** AskResponse */
+        AskResponse: {
+            /**
+             * Answer
+             * @default
+             */
+            answer: string;
+            /** Candidates */
+            candidates?: components["schemas"]["DocumentRef"][];
+            /** Checked */
+            checked?: components["schemas"]["DocumentRef"][];
+            /** Question */
+            question: string;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Sources */
+            sources?: components["schemas"]["AnswerSource"][];
+            status: components["schemas"]["AnswerStatus"];
+        };
         /** CategoryCount */
         CategoryCount: {
             /** Code */
@@ -123,6 +203,22 @@ export interface components {
             q: string | null;
             /** Total */
             total: number;
+        };
+        /**
+         * DocumentRef
+         * @description 一条知识的身份信息，足以在界面上显示并链接到条目全文。
+         */
+        DocumentRef: {
+            /** Category */
+            category: string;
+            /** Category Name */
+            category_name: string;
+            /** Id */
+            id: string;
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
         };
         /**
          * DocumentSummary
@@ -202,6 +298,13 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** Suggestion */
+        Suggestion: {
+            /** Label */
+            label: string;
+            /** Question */
+            question: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -240,6 +343,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    ask_api_knowledge_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -303,6 +439,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggestions_api_knowledge_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestion"][];
                 };
             };
         };

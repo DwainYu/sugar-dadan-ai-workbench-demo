@@ -45,6 +45,23 @@ def test_procedure_question_finds_the_procedure(real_knowledge_base: KnowledgeBa
     assert expansions(result) == [("闭店", "打烊")]
 
 
+def test_the_entry_named_after_the_expanded_term_is_offered_as_evidence(
+    real_knowledge_base: KnowledgeBase,
+) -> None:
+    """“拉肚子”被理解为“食物中毒”后，标题就叫这个名字的条目必须在依据里。
+
+    它和问题字面上一个词都不重合，修复前会被标题里碰巧带“顾客”的条目挤出候选。
+    它排在“顾客反映吃出异物的处理”之后：那条也写了身体不适按食物中毒处理，
+    作为依据同样成立。让同义词的分量压过字面命中的尝试，会把“打烊之后要检查什么”的
+    第二条依据挤掉，所以没有采用，见 ticket 04 的已知局限。
+    """
+    result = real_knowledge_base.search("顾客说吃了拉肚子怎么办")
+
+    assert expansions(result) == [("食物中毒", "拉肚子")]
+    assert "疑似食物中毒事件处理" in titles(result.hits)
+    assert result.hits[-1].document.title == "疑似食物中毒事件处理"
+
+
 def test_question_about_something_not_in_the_base_has_no_hits(
     real_knowledge_base: KnowledgeBase,
 ) -> None:

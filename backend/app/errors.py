@@ -68,9 +68,10 @@ def _describe_validation_error(error: dict[str, Any]) -> dict[str, str]:
     location = [part for part in error.get("loc", ()) if part not in ("body", "query")]
     field = ".".join(str(part) for part in location)
     template = _VALIDATION_MESSAGES.get(error.get("type", ""))
-    message = (
-        template.format(**error.get("ctx", {})) if template else error.get("msg", "取值不合法")
-    )
+    if template:
+        return {"field": field, "message": template.format(**error.get("ctx", {}))}
+    # 自定义校验器写的说明（“Value error, 请输入问题”）：去掉 pydantic 加的英文前缀
+    message = str(error.get("msg", "取值不合法")).removeprefix("Value error, ")
     return {"field": field, "message": message}
 
 

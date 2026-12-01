@@ -1,8 +1,9 @@
 """门店知识助手相关的请求与响应模型。"""
 
 from datetime import date
+from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class DocumentSummary(BaseModel):
@@ -30,3 +31,64 @@ class DocumentListResponse(BaseModel):
     q: str | None
     total: int
     items: list[DocumentSummary]
+
+
+# ---- 知识问答 ----
+
+QUESTION_MAX_LENGTH = 200
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=QUESTION_MAX_LENGTH)
+
+    @field_validator("question")
+    @classmethod
+    def _question_must_say_something(cls, value: str) -> str:
+        """去掉首尾空白；纯空白的问题当作没填。"""
+        value = value.strip()
+        if not value:
+            raise ValueError("请输入问题")
+        return value
+
+
+class DocumentRef(BaseModel):
+    """一条知识的身份信息，足以在界面上显示并链接到条目全文。"""
+
+    id: str
+    title: str
+    category: str
+    category_name: str
+    source: str
+
+
+class AnswerSource(BaseModel):
+    """回答里的一处引用：第几号、指向哪条知识、摘录了哪句原文。"""
+
+    n: int
+    document: DocumentRef
+    # 知识条目原文的一部分，逐字一致
+    quote: str
+
+
+class Suggestion(BaseModel):
+    label: str
+    question: str
+
+
+class AnswerStatus(StrEnum):
+    ANSWERED = "answered"
+    NOT_FOUND = "not_found"
+    BLOCKED = "blocked"
+
+
+class AskResponse(BaseModel):
+    question: str
+    status: AnswerStatus
+    # 仅 answered 时有内容
+    answer: str = ""
+    sources: list[AnswerSource] = Field(default_factory=list)
+    # 系统为这个问题查阅过的最靠前的几个条目
+    checked: list[DocumentRef] = Field(default_factory=list)
+    # blocked 时：拦在哪里，以及留给使用者人工查阅的候选条目
+    reason: str = ""
+    candidates: list[DocumentRef] = Field(default_factory=list)
