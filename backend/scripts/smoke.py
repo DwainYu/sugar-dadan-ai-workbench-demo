@@ -186,6 +186,46 @@ def check_marketing_generation(api: Api) -> None:
     expect(status == 422, f"未知场景应返回 422，实际 {status}：{payload!r}")
 
 
+def check_marketing_drafts(api: Api) -> None:
+    request: dict[str, object] = {
+        "scene": "moments",
+        "product_name": "云朵芝士吐司",
+        "price": "22 元/袋",
+    }
+    status, draft = api.call("POST", "/api/marketing/generate", request)
+    expect(status == 200, f"生成草稿返回 {status}：{draft!r}")
+    draft_id = pick(draft, "id")
+    expect(pick(draft, "version") == 1, f"新草稿应为第 1 版：{draft!r}")
+    lineage = pick(draft, "lineage_id")
+
+    # 编辑成没有依据的优惠 → 重新校验为 needs_review，并落库
+    status, saved = api.call("PATCH", f"/api/marketing/drafts/{draft_id}", {"text": "全场 5 折！"})
+    expect(status == 200, f"保存编辑返回 {status}：{saved!r}")
+    expect(pick(saved, "status") == "needs_review", f"编辑后应需核对：{saved!r}")
+    status, detail = api.call("GET", f"/api/marketing/drafts/{draft_id}")
+    expect(status == 200 and pick(detail, "status") == "needs_review", f"草稿未持久化：{detail!r}")
+
+    # 重新生成 → 同一血脉的第 2 版
+    status, second = api.call("POST", f"/api/marketing/drafts/{draft_id}/regenerate")
+    expect(status == 200, f"重新生成返回 {status}：{second!r}")
+    expect(pick(second, "version") == 2, f"重新生成应为第 2 版：{second!r}")
+    expect(pick(second, "lineage_id") == lineage, f"版本应属于同一血脉：{second!r}")
+
+    status, drafts = api.call("GET", f"/api/marketing/drafts?lineage_id={lineage}")
+    expect(
+        status == 200 and isinstance(drafts, list) and len(drafts) == 2,
+        f"历史版本应为 2 个：{drafts!r}",
+    )
+
+    status, missing = api.call("GET", "/api/marketing/drafts/999999")
+    expect(status == 404, f"不存在的草稿应返回 404，实际 {status}：{missing!r}")
+
+    status, _ = api.call("DELETE", "/api/marketing/drafts")
+    expect(status == 204, f"清空草稿返回 {status}")
+    status, drafts = api.call("GET", "/api/marketing/drafts")
+    expect(status == 200 and drafts == [], f"清空后应为空：{drafts!r}")
+
+
 CHECKS: list[tuple[str, Callable[[Api], None]]] = [
     ("健康检查", check_health),
     ("运行信息：演示环境、Mock 模式、数据虚构声明", check_meta),
@@ -193,6 +233,7 @@ CHECKS: list[tuple[str, Callable[[Api], None]]] = [
     ("知识库：列表、全文与非法分类的报错", check_knowledge_documents),
     ("知识问答：回答带原文引用、未收录、空白问题报错", check_knowledge_answer),
     ("文案生成：三种场景、商品目录、生成并校验、非法输入报错", check_marketing_generation),
+    ("草稿：编辑重新校验、版本、持久化、清空", check_marketing_drafts),
 ]
 
 

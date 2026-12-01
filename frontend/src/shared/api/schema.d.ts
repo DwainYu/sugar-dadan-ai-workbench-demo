@@ -112,6 +112,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/marketing/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Drafts
+         * @description 草稿历史（新→旧）。给了 lineage_id 就只列同一事实清单下的各个版本。
+         */
+        get: operations["list_drafts_api_marketing_drafts_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Clear Drafts
+         * @description 清空全部草稿，用于演示重置。
+         */
+        delete: operations["clear_drafts_api_marketing_drafts_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Draft */
+        get: operations["get_draft_api_marketing_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Draft */
+        delete: operations["delete_draft_api_marketing_drafts__draft_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Save Draft
+         * @description 保存编辑后的正文：用草稿的事实清单重新校验，结果随草稿一起保存。
+         */
+        patch: operations["save_draft_api_marketing_drafts__draft_id__patch"];
+        trace?: never;
+    };
+    "/api/marketing/drafts/{draft_id}/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Regenerate
+         * @description 用原草稿的事实清单重新生成，产生同一血脉的下一个版本。
+         */
+        post: operations["regenerate_api_marketing_drafts__draft_id__regenerate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/marketing/generate": {
         parameters: {
             query?: never;
@@ -123,7 +189,7 @@ export interface paths {
         put?: never;
         /**
          * Generate
-         * @description 生成一篇文案并校验。有未核实事实时自动修正一次；仍未通过则标为 needs_review。
+         * @description 生成一篇文案并作为新草稿保存。有未核实事实时自动修正一次；仍未通过则标为 needs_review。
          */
         post: operations["generate_api_marketing_generate_post"];
         delete?: never;
@@ -347,6 +413,67 @@ export interface components {
             updated_at: string;
         };
         /**
+         * DraftResponse
+         * @description 一份草稿（也是生成接口的返回）：正文、校验结果、所依据的事实与版本信息。
+         */
+        DraftResponse: {
+            /** Created At */
+            created_at: string;
+            facts: components["schemas"]["FactsResponse"];
+            /** Id */
+            id: number;
+            /** Length */
+            length: string;
+            /** Lineage Id */
+            lineage_id: string;
+            /**
+             * Repaired
+             * @default false
+             */
+            repaired: boolean;
+            /** Scene */
+            scene: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "passed" | "needs_review";
+            /** Text */
+            text: string;
+            /** Tone */
+            tone: string;
+            /** Updated At */
+            updated_at: string;
+            validation: components["schemas"]["ValidationResponse"];
+            /** Version */
+            version: number;
+        };
+        /**
+         * DraftSummary
+         * @description 草稿历史列表里的一项。只带列出所需的信息，正文截断为预览。
+         */
+        DraftSummary: {
+            /** Id */
+            id: number;
+            /** Lineage Id */
+            lineage_id: string;
+            /** Preview */
+            preview: string;
+            /** Product Name */
+            product_name: string;
+            /** Scene */
+            scene: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "passed" | "needs_review";
+            /** Updated At */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /**
          * FactsResponse
          * @description 这次生成所依据的事实清单，原样回传，方便使用者核对。
          */
@@ -423,25 +550,6 @@ export interface components {
              */
             tone: "friendly" | "lively" | "professional";
         };
-        /** GenerateResponse */
-        GenerateResponse: {
-            facts: components["schemas"]["FactsResponse"];
-            /**
-             * Repaired
-             * @default false
-             */
-            repaired: boolean;
-            /** Scene */
-            scene: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "passed" | "needs_review";
-            /** Text */
-            text: string;
-            validation: components["schemas"]["ValidationResponse"];
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -490,6 +598,14 @@ export interface components {
             llm: components["schemas"]["LLMInfo"];
             /** Version */
             version: string;
+        };
+        /**
+         * PatchDraftRequest
+         * @description 编辑保存：只需提交新的正文，事实清单以草稿里保存的为准。
+         */
+        PatchDraftRequest: {
+            /** Text */
+            text: string;
         };
         /** SceneResponse */
         SceneResponse: {
@@ -718,6 +834,181 @@ export interface operations {
             };
         };
     };
+    list_drafts_api_marketing_drafts_get: {
+        parameters: {
+            query?: {
+                lineage_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_drafts_api_marketing_drafts_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_draft_api_marketing_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_draft_api_marketing_drafts__draft_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_draft_api_marketing_drafts__draft_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    regenerate_api_marketing_drafts__draft_id__regenerate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     generate_api_marketing_generate_post: {
         parameters: {
             query?: never;
@@ -737,7 +1028,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenerateResponse"];
+                    "application/json": components["schemas"]["DraftResponse"];
                 };
             };
             /** @description Validation Error */

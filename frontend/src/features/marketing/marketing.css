@@ -121,6 +121,190 @@
   line-height: 1.8;
 }
 
+/* ---------- 编辑与版本 ---------- */
+
+.sheet__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.sheet__head .sheet__title {
+  margin-block-end: 0;
+}
+
+.sheet__version {
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.sheet__flash {
+  display: block;
+  margin-block-end: var(--space-3);
+  font-size: var(--text-small);
+  color: var(--ok-fg);
+}
+
+.paper__editor {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 11rem;
+  padding: var(--space-5);
+  border: 1px solid var(--butter-line);
+  border-radius: var(--radius);
+  background: var(--butter);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.9;
+  resize: vertical;
+}
+
+.paper__editor:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.sheet__ack {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  font-size: var(--text-small);
+}
+
+.sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-block-start: var(--space-4);
+}
+
+.sheet__count {
+  margin-inline-start: auto;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+/* 复制按钮 + 确认气泡：气泡始终在 DOM 里，用 opacity 显示，读屏能播报 */
+.copy {
+  position: relative;
+  display: inline-flex;
+}
+
+.copy__tip {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.button[data-copied] + .copy__tip,
+.button[data-failed] + .copy__tip {
+  opacity: 1;
+}
+
+.button[data-failed] + .copy__tip {
+  background: var(--warn-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy__tip {
+    transition: none;
+  }
+}
+
+/* ---------- 历史版本 ---------- */
+
+.versions {
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+
+.versions__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.versions__title {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.versions__confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--warn-fg);
+}
+
+.versions__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.version {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.version:hover {
+  border-color: var(--ink-muted);
+}
+
+.version--current {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.version:focus-visible,
+.link-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 /* ---------- 窄屏：两栏改为单栏 ---------- */
 
 @media (max-width: 60rem) {

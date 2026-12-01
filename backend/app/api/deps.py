@@ -9,6 +9,7 @@ from typing import Annotated, cast
 from fastapi import Depends, Request
 
 from app.llm.base import LLMClient
+from app.marketing.repository import DraftRepository
 
 
 def get_llm_client(request: Request) -> LLMClient:
@@ -16,3 +17,10 @@ def get_llm_client(request: Request) -> LLMClient:
 
 
 LLMDependency = Annotated[LLMClient, Depends(get_llm_client)]
+
+
+def get_draft_repository(request: Request) -> DraftRepository:
+    return cast(DraftRepository, request.app.state.drafts)
+
+
+DraftsDependency = Annotated[DraftRepository, Depends(get_draft_repository)]

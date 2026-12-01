@@ -1,15 +1,19 @@
 /**
- * 生成的文案与校验结果。
- * 文案写在黄油纸上——"这是你要发出去的东西"。校验结果紧跟在文案下面：
- * 哪几处没有依据、哪几个词有合规风险，都指着原文说。
+ * 文案与版本：可直接编辑的黄油纸、校验结果、复制 / 重新生成 / 保存、历史版本。
+ *
+ * 复制遵循 copy-button 指南：确认气泡就是 live region（role="status"），用 opacity 显示，
+ * 不隐藏按钮、不在反馈期间禁用按钮；仅当 navigator.clipboard 缺失或被拒绝时才同步回退到
+ * execCommand。
  */
+import { useEffect, useRef, useState } from 'react'
 import type { Schemas } from '../../shared/api/client'
 import { Spinner } from '../../components/Spinner'
-import type { GenerateResponse, SheetState } from './marketingApi'
+import type { DraftResponse } from './marketingApi'
+import type { Workbench } from './useMarketingDraft'
 
 type Issue = Schemas['ValidationIssueResponse']
 
-function ValidationPanel({ result }: { result: GenerateResponse }) {
+function ValidationPanel({ result }: { result: DraftResponse }) {
   const issues: Issue[] = result.validation.issues
   const unverified = issues.filter((issue) => issue.kind === 'unverified')
   const risks = issues.filter((issue) => issue.kind === 'risk')
@@ -66,54 +70,269 @@ function EmptySheet() {
   )
 }
 
-export function CopySheet({ state, onRetry }: { state: SheetState; onRetry: () => void }) {
-  if (state.phase === 'idle') return <EmptySheet />
+/** execCommand 回退：必须同步执行，只在 navigator.clipboard 缺失或被拒绝时使用。 */
+function legacyCopy(value: string): boolean {
+  const previousFocus = document.activeElement
+  const field = Object.assign(document.createElement('textarea'), { value })
+  field.setAttribute('readonly', '')
+  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0'
+  document.body.append(field)
+  field.select()
+  try {
+    return document.execCommand('copy')
+  } catch {
+    return false
+  } finally {
+    field.remove()
+    if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true })
+  }
+}
 
-  const outcome = state.phase === 'done' ? state.outcome : null
-  const result = outcome?.kind === 'done' ? outcome.result : null
-  const failure = outcome?.kind === 'failed' ? outcome : null
+async function writeToClipboard(value: string): Promise<boolean> {
+  try {
+    if (!navigator.clipboard?.writeText) return legacyCopy(value)
+    await navigator.clipboard.writeText(value)
+    return true
+  } catch {
+    return legacyCopy(value)
+  }
+}
+
+export function CopySheet({ sheet, sceneName }: { sheet: Workbench; sceneName: string }) {
+  const { draft, text, dirty, busy, message, versions, flash, actions } = sheet
+  const [acknowledged, setAcknowledged] = useState(false)
+  const [confirmingClear, setConfirmingClear] = useState(false)
+  const copyButton = useRef<HTMLButtonElement | null>(null)
+  const copyTip = useRef<HTMLOutputElement | null>(null)
+  const copyTimer = useRef<number | null>(null)
+  const lastMessage = useRef('')
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current)
+    },
+    [],
+  )
+
+  if (!draft) {
+    if (busy === 'generating') {
+      return (
+        <section className="sheet" aria-labelledby="copy-title">
+          <h2 id="copy-title" className="sheet__title">
+            文案
+          </h2>
+          <p className="sheet__pending">
+            <Spinner label="正在生成文案" />
+            正在生成，通常需要几秒钟…
+          </p>
+        </section>
+      )
+    }
+    if (message) {
+      return (
+        <section className="sheet" aria-labelledby="copy-title">
+          <h2 id="copy-title" className="sheet__title">
+            文案
+          </h2>
+          <div className="alert" role="alert">
+            <p>{message}</p>
+            <button type="button" className="button button--secondary" onClick={actions.retry}>
+              重试
+            </button>
+          </div>
+        </section>
+      )
+    }
+    return <EmptySheet />
+  }
+
+  const canCopy = !dirty && (draft.status === 'passed' || acknowledged)
+  const needsAcknowledgement = draft.status === 'needs_review' && !dirty
+
+  const report = (ok: boolean) => {
+    const button = copyButton.current
+    const tip = copyTip.current
+    if (!button || !tip) return
+    if (copyTimer.current) window.clearTimeout(copyTimer.current)
+    button.removeAttribute('data-copied')
+    button.removeAttribute('data-failed')
+    let note = ok ? '已复制' : '复制失败'
+    // VoiceOver 会跳过与上一次相同的消息：重复时补一个不换行空格
+    if (note === lastMessage.current) note += ' '
+    lastMessage.current = note
+    tip.textContent = ''
+    void button.offsetWidth // 重启动画
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '')
+    requestAnimationFrame(() => {
+      tip.textContent = note
+    })
+    copyTimer.current = window.setTimeout(() => {
+      button.removeAttribute('data-copied')
+      button.removeAttribute('data-failed')
+      tip.textContent = ''
+    }, 2000)
+  }
+
+  const copy = () => {
+    if (!canCopy) return
+    void writeToClipboard(text).then(report)
+  }
+
+  const pendingLabel =
+    busy === 'saving' ? '正在保存' : busy === 'regenerating' ? '正在生成新版本' : '正在读取'
 
   return (
     <section className="sheet" aria-labelledby="copy-title">
-      <h2 id="copy-title" className="sheet__title">
-        文案
-      </h2>
+      <div className="sheet__head">
+        <h2 id="copy-title" className="sheet__title">
+          {sceneName ? `${sceneName}文案` : '文案'}
+        </h2>
+        <span className="sheet__version">第 {draft.version} 版</span>
+      </div>
 
-      {state.phase === 'generating' && (
+      {flash && <output className="sheet__flash">{flash}</output>}
+
+      {(busy === 'saving' || busy === 'regenerating' || busy === 'loading') && (
         <p className="sheet__pending">
-          <Spinner label="正在生成文案" />
-          正在生成，通常需要几秒钟…
+          <Spinner label={pendingLabel} />
+          {pendingLabel}…
         </p>
       )}
 
-      {failure && (
+      {message && (
         <div className="alert" role="alert">
-          <p>{failure.message}</p>
-          <button type="button" className="button button--secondary" onClick={onRetry}>
-            重试
-          </button>
+          <p>{message}</p>
         </div>
       )}
 
-      {result && (
+      {draft.repaired && !dirty && (
+        <output className="sheet__note">
+          模型第一次写的文案含有没有依据的内容，已自动修正一次。
+        </output>
+      )}
+
+      <label className="visually-hidden" htmlFor="copy-editor">
+        文案内容
+      </label>
+      <textarea
+        id="copy-editor"
+        data-testid="copy-text"
+        className="paper paper__editor"
+        aria-label="文案内容"
+        value={text}
+        spellCheck={false}
+        onChange={(event) => actions.setText(event.target.value)}
+      />
+
+      {dirty ? (
+        <p className="check__summary">
+          <span className="status status--warn">待保存后校验</span>
+          修改后需要保存才会重新校验。
+        </p>
+      ) : (
+        <ValidationPanel result={draft} />
+      )}
+
+      {needsAcknowledgement && (
         <>
-          {result.repaired && (
-            <output className="sheet__note">
-              模型第一次写的文案含有没有依据的内容，已自动修正一次。
-            </output>
-          )}
-          <p className="sheet__label">{result.repaired ? '修正后' : '生成的文案'}</p>
-          <div className="paper">
-            <p className="paper__text" data-testid="copy-text">
-              {result.text}
-            </p>
-          </div>
-          <ValidationPanel result={result} />
-          {result.status === 'needs_review' && (
-            <p className="sheet__warning">复制前请逐项核对价格和优惠。</p>
-          )}
+          <p className="sheet__warning">复制前请逐项核对价格和优惠。</p>
+          <label className="sheet__ack">
+            <input
+              type="checkbox"
+              checked={acknowledged}
+              onChange={(event) => setAcknowledged(event.target.checked)}
+            />
+            我已逐项核对过价格和优惠
+          </label>
         </>
       )}
+
+      <div className="sheet__actions">
+        <span className="copy">
+          <button
+            ref={copyButton}
+            type="button"
+            className="button"
+            onClick={copy}
+            disabled={!canCopy || busy !== null}
+          >
+            复制
+          </button>
+          <output ref={copyTip} className="copy__tip" />
+        </span>
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={actions.regenerate}
+          disabled={busy !== null}
+        >
+          重新生成
+        </button>
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={actions.save}
+          disabled={!dirty || busy !== null}
+        >
+          保存
+        </button>
+        <span className="sheet__count">{text.length} 字</span>
+      </div>
+
+      <div className="versions">
+        <div className="versions__head">
+          <h3 className="versions__title">历史版本</h3>
+          {confirmingClear ? (
+            <span className="versions__confirm">
+              确认清空全部历史？
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => {
+                  setConfirmingClear(false)
+                  actions.clearHistory()
+                }}
+              >
+                确认清空
+              </button>
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => setConfirmingClear(false)}
+              >
+                取消
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => setConfirmingClear(true)}
+              disabled={busy !== null}
+            >
+              清空历史
+            </button>
+          )}
+        </div>
+        <ol className="versions__list">
+          {versions.map((version) => {
+            const current = version.id === draft.id
+            return (
+              <li key={version.id}>
+                <button
+                  type="button"
+                  className={current ? 'version version--current' : 'version'}
+                  aria-current={current ? 'true' : undefined}
+                  onClick={() => actions.selectVersion(version.id)}
+                  disabled={busy !== null}
+                >
+                  第 {version.version} 版{current ? '（当前）' : ''}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
     </section>
   )
 }

@@ -397,6 +397,136 @@
         "title": "DocumentSummary",
         "type": "object"
       },
+      "DraftResponse": {
+        "description": "一份草稿（也是生成接口的返回）：正文、校验结果、所依据的事实与版本信息。",
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/FactsResponse"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "length": {
+            "title": "Length",
+            "type": "string"
+          },
+          "lineage_id": {
+            "title": "Lineage Id",
+            "type": "string"
+          },
+          "repaired": {
+            "default": false,
+            "title": "Repaired",
+            "type": "boolean"
+          },
+          "scene": {
+            "title": "Scene",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "needs_review"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tone": {
+            "title": "Tone",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/ValidationResponse"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lineage_id",
+          "version",
+          "scene",
+          "tone",
+          "length",
+          "text",
+          "status",
+          "validation",
+          "repaired",
+          "facts",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DraftResponse",
+        "type": "object"
+      },
+      "DraftSummary": {
+        "description": "草稿历史列表里的一项。只带列出所需的信息，正文截断为预览。",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lineage_id": {
+            "title": "Lineage Id",
+            "type": "string"
+          },
+          "preview": {
+            "title": "Preview",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          },
+          "scene": {
+            "title": "Scene",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "needs_review"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lineage_id",
+          "version",
+          "scene",
+          "product_name",
+          "status",
+          "preview",
+          "updated_at"
+        ],
+        "title": "DraftSummary",
+        "type": "object"
+      },
       "FactsResponse": {
         "description": "这次生成所依据的事实清单，原样回传，方便使用者核对。",
         "properties": {
@@ -523,47 +653,6 @@
         "title": "GenerateRequest",
         "type": "object"
       },
-      "GenerateResponse": {
-        "properties": {
-          "facts": {
-            "$ref": "#/components/schemas/FactsResponse"
-          },
-          "repaired": {
-            "default": false,
-            "title": "Repaired",
-            "type": "boolean"
-          },
-          "scene": {
-            "title": "Scene",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "passed",
-              "needs_review"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          },
-          "validation": {
-            "$ref": "#/components/schemas/ValidationResponse"
-          }
-        },
-        "required": [
-          "scene",
-          "text",
-          "status",
-          "validation",
-          "repaired",
-          "facts"
-        ],
-        "title": "GenerateResponse",
-        "type": "object"
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -668,6 +757,22 @@
           "disclaimer"
         ],
         "title": "MetaResponse",
+        "type": "object"
+      },
+      "PatchDraftRequest": {
+        "description": "编辑保存：只需提交新的正文，事实清单以草稿里保存的为准。",
+        "properties": {
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "PatchDraftRequest",
         "type": "object"
       },
       "SceneResponse": {
@@ -1068,9 +1173,245 @@
         ]
       }
     },
+    "/api/marketing/drafts": {
+      "delete": {
+        "description": "清空全部草稿，用于演示重置。",
+        "operationId": "clear_drafts_api_marketing_drafts_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear Drafts",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "get": {
+        "description": "草稿历史（新→旧）。给了 lineage_id 就只列同一事实清单下的各个版本。",
+        "operationId": "list_drafts_api_marketing_drafts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lineage_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lineage Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DraftSummary"
+                  },
+                  "title": "Response List Drafts Api Marketing Drafts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Drafts",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/drafts/{draft_id}": {
+      "delete": {
+        "operationId": "delete_draft_api_marketing_drafts__draft_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "title": "Draft Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Draft",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "get": {
+        "operationId": "get_draft_api_marketing_drafts__draft_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "title": "Draft Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Draft",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "patch": {
+        "description": "保存编辑后的正文：用草稿的事实清单重新校验，结果随草稿一起保存。",
+        "operationId": "save_draft_api_marketing_drafts__draft_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "title": "Draft Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Draft",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/drafts/{draft_id}/regenerate": {
+      "post": {
+        "description": "用原草稿的事实清单重新生成，产生同一血脉的下一个版本。",
+        "operationId": "regenerate_api_marketing_drafts__draft_id__regenerate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "title": "Draft Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Regenerate",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
     "/api/marketing/generate": {
       "post": {
-        "description": "生成一篇文案并校验。有未核实事实时自动修正一次；仍未通过则标为 needs_review。",
+        "description": "生成一篇文案并作为新草稿保存。有未核实事实时自动修正一次；仍未通过则标为 needs_review。",
         "operationId": "generate_api_marketing_generate_post",
         "requestBody": {
           "content": {
@@ -1087,7 +1428,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenerateResponse"
+                  "$ref": "#/components/schemas/DraftResponse"
                 }
               }
             },

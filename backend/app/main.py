@@ -18,6 +18,7 @@ from .knowledge.base import KnowledgeBase
 from .knowledge.errors import KnowledgeBaseError
 from .llm.errors import LLMConfigError
 from .llm.factory import create_llm_client
+from .marketing.repository import DraftRepository
 
 SECURITY_HEADERS: tuple[tuple[bytes, bytes], ...] = (
     (b"x-content-type-options", b"nosniff"),
@@ -69,6 +70,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.knowledge = KnowledgeBase.load(settings.knowledge_dir)
     except KnowledgeBaseError as error:
         raise LLMConfigError(str(error)) from error
+    # 草稿仓库：启动时建表（目录不存在会自动创建）。数据库文件在 var/ 下，已在 .gitignore 中忽略。
+    app.state.drafts = DraftRepository(settings.database_path)
 
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(

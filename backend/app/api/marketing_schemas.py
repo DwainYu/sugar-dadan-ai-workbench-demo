@@ -11,6 +11,9 @@ NAME_MAX_LENGTH = 40
 LINE_MAX_LENGTH = 120
 NOTE_MAX_LENGTH = 300
 MAX_HIGHLIGHTS = 6
+# 文案正文的上限。远大于正常篇幅，只用来挡住异常输入。
+TEXT_MAX_LENGTH = 4000
+PREVIEW_MAX_LENGTH = 40
 
 ShortText = Annotated[str, Field(max_length=LINE_MAX_LENGTH)]
 
@@ -89,12 +92,49 @@ class FactsResponse(Response):
     note: str = ""
 
 
-class GenerateResponse(Response):
+class DraftResponse(Response):
+    """一份草稿（也是生成接口的返回）：正文、校验结果、所依据的事实与版本信息。"""
+
+    id: int
+    lineage_id: str
+    # 同一份事实清单下的第几版；生成时从 1 开始，重新生成递增
+    version: int
     scene: str
+    tone: str
+    length: str
     # 文案正文。不叫 copy：那会遮蔽 pydantic BaseModel.copy()
     text: str
     status: Literal["passed", "needs_review"]
     validation: ValidationResponse
-    # 这次结果是否来自自动修正后的第二次生成
+    # 这份正文是否来自模型自动修正后的第二次生成（编辑保存后会复位为 false）
     repaired: bool = False
     facts: FactsResponse
+    created_at: str
+    updated_at: str
+
+
+class DraftSummary(Response):
+    """草稿历史列表里的一项。只带列出所需的信息，正文截断为预览。"""
+
+    id: int
+    lineage_id: str
+    version: int
+    scene: str
+    product_name: str
+    status: Literal["passed", "needs_review"]
+    preview: str
+    updated_at: str
+
+
+class PatchDraftRequest(BaseModel):
+    """编辑保存：只需提交新的正文，事实清单以草稿里保存的为准。"""
+
+    text: str = Field(min_length=1, max_length=TEXT_MAX_LENGTH)
+
+    @field_validator("text")
+    @classmethod
+    def _text_must_say_something(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("文案不能为空")
+        return value
