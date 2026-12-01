@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-T01 已完成：前后端骨架可用一条命令启动。知识助手与文案助手两个核心功能正在按 [docs/tickets](docs/tickets) 逐个实现，尚未开始的部分见下表。
+T01、T02 已完成：前后端骨架可用一条命令启动，模型适配层（Mock / OpenAI 兼容 / Anthropic）就绪。知识助手与文案助手两个核心功能正在按 [docs/tickets](docs/tickets) 逐个实现，尚未开始的部分见下表。
 
 ## 进度
 
@@ -13,7 +13,7 @@ T01 已完成：前后端骨架可用一条命令启动。知识助手与文案�
 | — | 需求、决策日志、接口清单、界面设计稿 | 完成 | [SPEC](docs/SPEC.md)、[DECISIONS](docs/DECISIONS.md)、[UI-SPEC](docs/UI-SPEC.md) |
 | — | 能力盘点（Skills / MCP / 本机工具） | 完成 | 本机没有配置 GitHub MCP 与 CodeGraph MCP，GitHub 相关操作只能用 `gh` CLI；推送与建库需要你授权 |
 | [01](docs/tickets/01-runnable-skeleton.md) | 可运行骨架：前后端 + 运行信息 + 检查脚本 | 完成 | `npm run dev` 一条命令启动；`npm run check` 11 项检查全过 |
-| [02](docs/tickets/02-llm-adapter.md) | 模型适配层：Mock / OpenAI 兼容 / Anthropic | 未开始 | |
+| [02](docs/tickets/02-llm-adapter.md) | 模型适配层：Mock / OpenAI 兼容 / Anthropic | 基本完成 | 三种实现、配置校验、错误归类已有测试覆盖；Mock 的「编造」故障随 T04、T05 落地 |
 | [03](docs/tickets/03-knowledge-base-and-retrieval.md) | 模拟知识库、检索、知识库浏览 | 未开始 | |
 | [04](docs/tickets/04-knowledge-qa-loop.md) | 知识问答闭环（引用、未收录、拦截） | 未开始 | |
 | [05](docs/tickets/05-marketing-generation-loop.md) | 文案生成闭环（事实校验、修正） | 未开始 | |
@@ -28,7 +28,7 @@ T01 已完成：前后端骨架可用一条命令启动。知识助手与文案�
 | 检查 | 结果 |
 | --- | --- |
 | `npm run check`（仓库根目录） | 11 项全部通过 |
-| 后端 pytest | 8 passed |
+| 后端 pytest | 47 passed |
 | 前端 vitest | 7 passed |
 | ruff / mypy（strict） / tsc / oxlint / prettier | 无错误、无警告 |
 | `vite build` | 通过 |
@@ -38,9 +38,9 @@ T01 已完成：前后端骨架可用一条命令启动。知识助手与文案�
 
 ## 剩余问题
 
-- 知识助手、文案助手尚未实现（T02–T07）。
+- 知识助手、文案助手尚未实现（T03–T07）。
 - GitHub Actions 的 CI 配置已写好，但仓库还没有推送到 GitHub，**CI 没有实际运行过**。
-- 真实模型适配器（OpenAI 兼容 / Anthropic）还没有用真实密钥联调过，目前只计划用模拟 HTTP 传输做测试。
+- 真实模型适配器（OpenAI 兼容 / Anthropic）还没有用真实密钥联调过，只在模拟 HTTP 传输下验证了请求组装、响应解析和错误归类。
 - Vite 模板自带的示例图片（`frontend/src/assets/` 与 `frontend/public/` 下的 `react.svg`、`vite.svg`、`hero.png`、`icons.svg`）没有被引用，也没有被删除：自动删除被安全检查拦截，留待你确认后手动删除。它们已在本地 `.git/info/exclude` 中排除，不会进入提交。
 
 ## 完成后的下一步（不在本次范围）

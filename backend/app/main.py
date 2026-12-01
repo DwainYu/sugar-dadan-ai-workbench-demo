@@ -14,6 +14,7 @@ from . import __version__
 from .api import meta
 from .config import API_TITLE, Settings
 from .errors import register_exception_handlers
+from .llm.factory import create_llm_client
 
 SECURITY_HEADERS: tuple[tuple[bytes, bytes], ...] = (
     (b"x-content-type-options", b"nosniff"),
@@ -57,6 +58,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.settings = settings
+    # 在装配阶段构建模型客户端：配置不完整时应用根本起不来，而不是演示到一半才报错。
+    app.state.llm = create_llm_client(settings)
 
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(

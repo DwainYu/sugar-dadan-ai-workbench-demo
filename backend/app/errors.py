@@ -5,6 +5,7 @@
 """
 
 import logging
+from collections.abc import Awaitable, Callable
 from typing import Any, cast
 
 from fastapi import FastAPI, Request
@@ -12,7 +13,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.llm.errors import LLMBadOutputError, LLMProviderError, LLMTimeoutError
+
 logger = logging.getLogger("app.errors")
+
+ExceptionHandler = Callable[[Request, Exception], Awaitable[JSONResponse]]
 
 
 class ApiError(Exception):
@@ -87,8 +92,36 @@ async def _handle_unexpected(request: Request, exc: Exception) -> JSONResponse:
     return ApiError("服务出现未预期的错误，请稍后重试").to_response()
 
 
+def _llm_error_handler(status_code: int, code: str, message: str) -> ExceptionHandler:
+    """模型调用失败：给使用者一句能看懂的话和明确的下一步，技术细节只进日志。"""
+
+    async def handler(_: Request, exc: Exception) -> JSONResponse:
+        logger.warning("模型调用失败：%s", exc)
+        return JSONResponse(
+            status_code=status_code,
+            content={"error": {"code": code, "message": message, "details": []}},
+        )
+
+    return handler
+
+
+_LLM_ERROR_HANDLERS: tuple[tuple[type[Exception], ExceptionHandler], ...] = (
+    (LLMTimeoutError, _llm_error_handler(504, "llm_timeout", "模型服务响应超时，请稍后重试")),
+    (
+        LLMProviderError,
+        _llm_error_handler(502, "llm_provider_error", "模型服务返回异常，请稍后重试"),
+    ),
+    (
+        LLMBadOutputError,
+        _llm_error_handler(502, "llm_bad_output", "模型返回的内容无法解析，请重试一次"),
+    ),
+)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ApiError, _handle_api_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)
     app.add_exception_handler(StarletteHTTPException, _handle_http_error)
+    for error_type, handler in _LLM_ERROR_HANDLERS:
+        app.add_exception_handler(error_type, handler)
     app.add_exception_handler(Exception, _handle_unexpected)
