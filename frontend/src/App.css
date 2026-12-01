@@ -1,0 +1,271 @@
+/* 应用外壳与工作台首页。概念见 docs/UI-SPEC.md：黑板做外框，纸面放内容。 */
+.app {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 深色区域上的焦点环改用浅色，保证对比度 */
+.masthead :focus-visible,
+.board :focus-visible {
+  outline-color: var(--focus-on-dark);
+}
+
+/* ---------- 跳到主要内容 ---------- */
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+/* ---------- 顶栏（黑板） ---------- */
+.masthead {
+  background: var(--chalkboard);
+  color: var(--chalk);
+}
+
+.app:not(.app--home) .masthead {
+  border-block-end: 1px solid var(--chalkboard-line);
+}
+
+.masthead__inner {
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-4) var(--gutter);
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  grid-template-areas:
+    'brand nav mode'
+    'note nav mode';
+  align-items: center;
+  gap: var(--space-1) var(--space-6);
+}
+
+.brand {
+  grid-area: brand;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+/* 朱砂印章，刻的是"演示"：既是品牌标记，也一直是"这是演示项目"的提示。 */
+.brand__seal {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  border-radius: 2px;
+  background: var(--cinnabar);
+  color: var(--chalk);
+  font-size: 0.875rem;
+  line-height: 1.05;
+}
+
+.masthead__note {
+  grid-area: note;
+  font-size: var(--text-small);
+  color: var(--chalk-soft);
+}
+
+.masthead__nav {
+  grid-area: nav;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.masthead__link {
+  display: inline-block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--chalk-soft);
+  text-decoration: none;
+}
+
+.masthead__link:hover {
+  background: var(--chalkboard-hover);
+  color: var(--chalk);
+}
+
+.masthead__link[aria-current='page'] {
+  color: var(--chalk);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--chalk);
+}
+
+.mode {
+  grid-area: mode;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--chalkboard-line);
+  border-radius: 999px;
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.mode__dot {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--chalk);
+}
+
+.mode--live .mode__dot {
+  border-color: #8fd9b0;
+  background: #8fd9b0;
+}
+
+.mode--down {
+  color: #ffb4a3;
+}
+
+.mode--down .mode__dot {
+  border-color: #ffb4a3;
+  background: #ffb4a3;
+}
+
+/* ---------- 首页黑板 ---------- */
+.board {
+  background: var(--chalkboard);
+  color: var(--chalk);
+}
+
+.board__inner {
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-8) var(--gutter) var(--space-10);
+}
+
+.board__title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  max-inline-size: 20ch;
+  text-wrap: balance;
+}
+
+.board__lead {
+  margin-block-start: var(--space-4);
+  font-size: 1.125rem;
+  color: var(--chalk-soft);
+  max-inline-size: 42ch;
+}
+
+/* ---------- 页面内容区 ---------- */
+.page {
+  flex: 1;
+}
+
+.page__inner {
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-8) var(--gutter) var(--space-10);
+}
+
+.page__title {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.3;
+  margin-block-end: var(--space-6);
+}
+
+.page__title:focus {
+  outline: none;
+}
+
+/* ---------- 当前环境 ---------- */
+.env {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-6);
+}
+
+.env__title {
+  font-size: var(--text-section);
+  font-weight: 600;
+  margin-block-end: var(--space-4);
+}
+
+.env__loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ink-muted);
+}
+
+.env__list {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+}
+
+.env__list dt {
+  color: var(--ink-muted);
+}
+
+.env__list dd {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 页脚 ---------- */
+.footer {
+  border-block-start: 1px solid var(--line);
+}
+
+.footer__inner {
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-5) var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 48rem) {
+  :root {
+    --gutter: 1rem;
+    --text-display: 2rem;
+  }
+
+  .masthead__inner {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'brand mode'
+      'nav nav'
+      'note note';
+    align-items: start;
+  }
+
+  .env__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .env__list dt {
+    font-weight: 600;
+  }
+}

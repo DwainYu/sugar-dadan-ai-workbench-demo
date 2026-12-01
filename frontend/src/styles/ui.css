@@ -1,0 +1,231 @@
+/* 通用组件样式：按钮、提示条、状态标签、加载指示器、表单控件。 */
+
+/* ---------- 按钮 ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-size);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--chalkboard);
+  color: var(--chalk);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--chalkboard-hover);
+}
+
+.button:active {
+  translate: 0 1px;
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  translate: none;
+}
+
+.button--secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.button--secondary:hover {
+  background: var(--glaze);
+  border-color: var(--ink-muted);
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.button--ghost:hover {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.button--small {
+  min-block-size: 2rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-small);
+}
+
+@media (pointer: coarse) {
+  .button {
+    min-block-size: 2.75rem;
+  }
+}
+
+/* ---------- 提示条 ---------- */
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius);
+  border-inline-start: 3px solid var(--danger-fg);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.alert p {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+/* ---------- 状态标签 ---------- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.status--ok {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.status--warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.status--danger {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+/* ---------- 加载指示器 ---------- */
+/* 原生 <progress> 的语义 + conic-gradient 画出的圆环。 */
+progress.spinner:indeterminate {
+  appearance: none;
+  position: relative;
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 50%;
+  --spinner-color: var(--ok-fg);
+  --spinner-track: var(--ok-bg);
+  background: conic-gradient(from 90deg, var(--spinner-color) 300deg, transparent 0)
+    var(--spinner-track);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), black calc(100% - 2px));
+  animation: spinner-rotate 0.9s linear infinite;
+}
+
+progress.spinner:indeterminate::-webkit-progress-bar,
+progress.spinner:indeterminate::-webkit-progress-value,
+progress.spinner:indeterminate::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+@keyframes spinner-rotate {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* 减少动态效果时放慢而不是停掉：使用者仍然看得出"正在进行中"。 */
+@media (prefers-reduced-motion: reduce) {
+  progress.spinner:indeterminate {
+    animation-duration: 6s;
+  }
+}
+
+@media (forced-colors: active) {
+  progress.spinner:indeterminate {
+    forced-color-adjust: none;
+    --spinner-color: CanvasText;
+    --spinner-track: Canvas;
+  }
+}
+
+/* ---------- 表单控件 ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+
+.field__label {
+  font-weight: 600;
+}
+
+.field__hint,
+.field__error {
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.field__error {
+  color: var(--danger-fg);
+}
+
+.input,
+.textarea,
+.select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--control-size);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.textarea {
+  min-block-size: 5.5rem;
+  resize: vertical;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.input:user-invalid,
+.textarea:user-invalid,
+.select:user-invalid {
+  border-color: var(--danger-fg);
+}
+
+@media (pointer: coarse) {
+  .input,
+  .textarea,
+  .select {
+    min-block-size: 2.75rem;
+  }
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-size);
+  accent-color: var(--focus);
+  cursor: pointer;
+}

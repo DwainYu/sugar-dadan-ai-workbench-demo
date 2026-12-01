@@ -1,0 +1,4 @@
+node_modules
+dist
+src/shared/api/schema.d.ts
+package-lock.json

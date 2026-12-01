@@ -1,0 +1,48 @@
+[project]
+name = "sugar-dadan-ai-workbench"
+version = "0.1.0"
+description = "糖大丹门店 AI 工作台演示后端：带来源引用的知识问答与受事实约束的营销文案"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "httpx2>=2.0",
+    "pydantic-settings>=2.5",
+    "uvicorn>=0.30",
+]
+
+# 开发依赖用 PEP 735 依赖组：uv run / uv sync 默认安装，不需要额外参数。
+# 使用 pip 时：pip install --group dev（pip 25.1 及以上）。
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# 中文文档与注释使用全角标点，不属于易混淆字符问题
+allowed-confusables = [
+    "：", "，", "。", "（", "）", "、", "；", "？", "！", "“", "”", "‘", "’", "《", "》", "【", "】", "—", "…", "·",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["app", "scripts"]
+plugins = ["pydantic.mypy"]

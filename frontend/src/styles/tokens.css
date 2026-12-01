@@ -1,0 +1,62 @@
+/* 设计令牌。概念与取值依据见 docs/UI-SPEC.md。 */
+:root {
+  color-scheme: light;
+
+  /* 黑板 */
+  --chalkboard: #22332c;
+  --chalkboard-hover: #2d4138;
+  --chalkboard-line: rgb(244 246 241 / 34%);
+  --chalk: #f4f6f1;
+  --chalk-soft: rgb(244 246 241 / 78%);
+
+  /* 釉面与纸 */
+  --glaze: #f2f4ef;
+  --paper: #ffffff;
+  --butter: #fff7e0;
+  --butter-line: #efdfae;
+
+  /* 文字与线条 */
+  --ink: #1c211e;
+  --ink-muted: #5a645e;
+  --line: #dfe4dc;
+  --line-strong: #b9c2ba;
+
+  /* 朱砂：品牌标记与"需要停下来看"的状态 */
+  --cinnabar: #c2402a;
+
+  /* 语义色：只用于状态标签与提示条 */
+  --ok-fg: #1d6b45;
+  --ok-bg: #e4f2e9;
+  --warn-fg: #8a5800;
+  --warn-bg: #fff1d1;
+  --danger-fg: #a3311d;
+  --danger-bg: #fbe6e1;
+
+  --focus: #1d6b45;
+  --focus-on-dark: #f4f6f1;
+
+  --font-display: 'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', 'Noto Serif SC', serif;
+  --font-body:
+    'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    'Noto Sans SC', system-ui, sans-serif;
+
+  --text-display: 2.75rem;
+  --text-title: 1.75rem;
+  --text-section: 1.0625rem;
+  --text-body: 1rem;
+  --text-small: 0.8125rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  --radius: 4px;
+  --content-width: 74rem;
+  --gutter: 1.5rem;
+  --control-size: 2.5rem;
+}

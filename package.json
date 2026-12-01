@@ -1,0 +1,16 @@
+{
+  "name": "sugar-dadan-ai-workbench-demo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "糖大丹门店 AI 工作台演示：带来源引用的知识问答，以及只使用已填写事实的营销文案",
+  "scripts": {
+    "dev": "concurrently --names backend,frontend --prefix-colors yellow,cyan \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "cd backend && uv run uvicorn app.main:create_app --factory --reload --port 8000",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "check": "uv run --project backend python scripts/check.py",
+    "export:openapi": "uv run --project backend python backend/scripts/export_openapi.py"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
