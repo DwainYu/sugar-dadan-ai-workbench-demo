@@ -1,0 +1,177 @@
+/* 知识助手页面：左侧问答、右侧知识库。 */
+
+.kb-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.kb-qa__title,
+.kb__title {
+  font-size: var(--text-section);
+  font-weight: 600;
+  margin-block-end: var(--space-4);
+}
+
+.kb-qa__placeholder {
+  color: var(--ink-muted);
+}
+
+/* ---------- 知识库侧栏 ---------- */
+
+.kb {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.kb-search form {
+  display: flex;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+
+.kb-search .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.kb-filter {
+  margin-block-end: var(--space-4);
+}
+
+.kb-filter__legend {
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+  margin-block-end: var(--space-1);
+}
+
+.kb-filter__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.kb-filter__options .choice {
+  min-block-size: 2rem;
+  font-size: var(--text-small);
+}
+
+.kb__count {
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+  margin-block-end: var(--space-2);
+}
+
+.kb__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.kb__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- 知识条目：原生 <details>，收起时也能被“页内查找”搜到 ---------- */
+
+.kb-entry {
+  border-block-start: 1px solid var(--line);
+}
+
+.kb-entry__summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+  padding: var(--space-3) var(--space-1);
+  cursor: pointer;
+  list-style: none;
+}
+
+.kb-entry__summary::-webkit-details-marker {
+  display: none;
+}
+
+.kb-entry__summary:hover {
+  background: var(--glaze);
+}
+
+/* 标记紧贴标题文字，不推到另一侧 */
+.kb-entry__summary::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: center;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  margin-inline-end: var(--space-1);
+  background-color: var(--ink-muted);
+  clip-path: polygon(20% 0, 100% 50%, 20% 100%);
+  rotate: -90deg;
+  transition: rotate 0.2s;
+}
+
+.kb-entry[open] > .kb-entry__summary::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-entry__summary::before {
+    transition: none;
+  }
+}
+
+.kb-entry__kind {
+  grid-column: 2;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.kb-entry__title {
+  grid-column: 2;
+  font-weight: 600;
+}
+
+.kb-entry__match {
+  grid-column: 2;
+  font-size: var(--text-small);
+  color: var(--ok-fg);
+}
+
+.kb-entry__body {
+  padding: 0 var(--space-1) var(--space-4) calc(var(--space-4) + var(--space-1));
+}
+
+.kb-entry__text {
+  color: var(--ink-muted);
+}
+
+.kb-entry__details {
+  margin-block-start: var(--space-3);
+  padding-inline-start: var(--space-4);
+}
+
+.kb-entry__details li + li {
+  margin-block-start: var(--space-1);
+}
+
+.kb-entry__source {
+  margin-block-start: var(--space-3);
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+/* ---------- 窄屏：两栏改为单栏 ---------- */
+
+@media (max-width: 60rem) {
+  .kb-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

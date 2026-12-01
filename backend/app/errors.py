@@ -45,6 +45,13 @@ class NotFoundError(ApiError):
     code = "not_found"
 
 
+class InvalidInputError(ApiError):
+    """请求本身不合法：字段校验失败，或引用了不存在的东西（例如知识库分类）。"""
+
+    status_code = 422
+    code = "validation_error"
+
+
 _VALIDATION_MESSAGES: dict[str, str] = {
     "missing": "此项为必填",
     "string_too_short": "至少需要 {min_length} 个字符",
@@ -57,7 +64,9 @@ _HTTP_CODES = {404: "not_found", 405: "method_not_allowed", 415: "unsupported_me
 
 def _describe_validation_error(error: dict[str, Any]) -> dict[str, str]:
     """把校验器的英文提示翻译成使用者能看懂的一句话，并指出是哪个字段。"""
-    field = ".".join(str(part) for part in error.get("loc", ()) if part != "body")
+    # FastAPI 把查询参数记在 "query" 下面；前端只需要字段名本身
+    location = [part for part in error.get("loc", ()) if part not in ("body", "query")]
+    field = ".".join(str(part) for part in location)
     template = _VALIDATION_MESSAGES.get(error.get("type", ""))
     message = (
         template.format(**error.get("ctx", {})) if template else error.get("msg", "取值不合法")
@@ -74,7 +83,7 @@ async def _handle_validation_error(_: Request, exc: Exception) -> JSONResponse:
     details = [
         _describe_validation_error(error) for error in cast(RequestValidationError, exc).errors()
     ]
-    return ApiError("提交的内容有误，请检查后重试", details=details).to_response()
+    return InvalidInputError("提交的内容有误，请检查后重试", details=details).to_response()
 
 
 async def _handle_http_error(_: Request, exc: Exception) -> JSONResponse:

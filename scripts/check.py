@@ -35,13 +35,11 @@ STEPS: list[tuple[str, Path, list[list[str]]]] = [
     ("前端 测试 vitest", FRONTEND, [npx("vitest", "run")]),
     ("前端 构建 vite build", FRONTEND, [npx("vite", "build")]),
     (
-        # 重新生成后与已提交的版本比较：后端接口一变，前端类型必须跟着更新
+        # 重新生成到临时位置，再与磁盘上的类型文件比较：后端接口一变，前端类型必须跟着更新。
+        # 比较的是文件内容而不是 git 差异，这样改动提交之前也能用来检查。
         "接口契约 前端类型与 OpenAPI 保持一致",
         FRONTEND,
-        [
-            npx("openapi-typescript", "../contracts/openapi.json", "-o", "src/shared/api/schema.d.ts"),
-            ["git", "diff", "--exit-code", "--", "src/shared/api/schema.d.ts"],
-        ],
+        [[PY, str(ROOT / "scripts" / "check_contract.py")]],
     ),
     ("冒烟 真实进程启动并走通关键接口", BACKEND, [[PY, "scripts/smoke.py"]]),
 ]

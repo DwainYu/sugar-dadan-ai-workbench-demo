@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import './App.css'
 import './styles/ui.css'
 import { HomePage } from './features/home/HomePage'
-import { PAGE_TITLES, useHashRoute } from './shared/hooks/useHashRoute'
+import { KnowledgePage } from './features/knowledge/KnowledgePage'
+import { href, PAGE_TITLES, useHashRoute, type RouteName } from './shared/hooks/useHashRoute'
 import { MetaProvider } from './shared/meta/MetaProvider'
 import { describeMode, useMeta } from './shared/meta/metaContext'
 
@@ -34,11 +35,10 @@ function ModeChip() {
   )
 }
 
-const NAV_ITEMS = [{ name: 'home', label: '工作台', href: '#/' }] as const satisfies readonly {
-  name: keyof typeof PAGE_TITLES
-  label: string
-  href: string
-}[]
+const NAV_ITEMS = [
+  { name: 'home', label: '工作台' },
+  { name: 'knowledge', label: '知识助手' },
+] as const satisfies readonly { name: RouteName; label: string }[]
 
 function Shell() {
   const route = useHashRoute()
@@ -77,7 +77,7 @@ function Shell() {
               <a
                 key={item.name}
                 className="masthead__link"
-                href={item.href}
+                href={href(item.name)}
                 aria-current={route.name === item.name ? 'page' : undefined}
               >
                 {item.label}
@@ -91,6 +91,7 @@ function Shell() {
 
       <main id="main" className="page" tabIndex={-1} ref={mainRef}>
         {route.name === 'home' && <HomePage />}
+        {route.name === 'knowledge' && <KnowledgePage />}
       </main>
 
       <footer className="footer">

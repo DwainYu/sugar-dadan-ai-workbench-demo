@@ -93,11 +93,30 @@ def check_unknown_route(api: Api) -> None:
     expect(pick(payload, "error", "code") == "not_found", f"错误响应格式不符：{payload!r}")
 
 
+def check_knowledge_documents(api: Api) -> None:
+    status, payload = api.call("GET", "/api/knowledge/documents")
+    expect(status == 200, f"GET /api/knowledge/documents 返回 {status}：{payload!r}")
+    items = pick(payload, "items")
+    expect(isinstance(items, list) and len(items) >= 40, f"知识库条目过少：{payload!r}")
+    first = items[0]
+    expect(isinstance(first, dict), f"条目格式异常：{first!r}")
+    expect(str(first.get("source", "")).startswith("模拟"), f"条目来源应注明模拟：{first!r}")
+
+    status, payload = api.call("GET", f"/api/knowledge/documents/{first['id']}")
+    expect(status == 200, f"读取条目全文返回 {status}：{payload!r}")
+    expect(bool(pick(payload, "details")), f"条目全文缺少明细：{payload!r}")
+
+    status, payload = api.call("GET", "/api/knowledge/documents?category=not-a-category")
+    expect(status == 422, f"不存在的分类应返回 422，实际 {status}：{payload!r}")
+    expect(pick(payload, "error", "code") == "validation_error", f"错误响应格式不符：{payload!r}")
+
+
 # 后续每打通一条业务链路（知识问答、文案生成等），在这里追加一项。
 CHECKS: list[tuple[str, Callable[[Api], None]]] = [
     ("健康检查", check_health),
     ("运行信息：演示环境、Mock 模式、数据虚构声明", check_meta),
     ("未知路由返回统一的错误格式", check_unknown_route),
+    ("知识库：列表、全文与非法分类的报错", check_knowledge_documents),
 ]
 
 

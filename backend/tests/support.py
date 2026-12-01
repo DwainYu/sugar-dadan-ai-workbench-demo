@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -140,3 +141,35 @@ def timed_out() -> httpx2.ReadTimeout:
 
 def connection_refused() -> httpx2.ConnectError:
     return httpx2.ConnectError("connection refused")
+
+
+# ---- 知识库 ----
+
+PRODUCT_CATEGORY = {"code": "products", "name": "商品信息", "description": "虚构商品"}
+
+SIMULATED_PRODUCT: dict[str, Any] = {
+    "id": "product-test-bread",
+    "title": "测试面包",
+    "category": "products",
+    "kind": "product",
+    "keywords": ["面包"],
+    "summary": "测试面包：售价 9 元，常温保质期 1 天。",
+    "details": ["价格：9 元/袋", "保质期：常温 1 天"],
+    "source": "模拟产品手册（虚构数据）",
+    "updated_at": "2026-11-01",
+}
+
+
+def write_knowledge_base(directory: Path, overrides: dict[str, object] | None = None) -> Path:
+    """写出一个最小的合法知识库；overrides 用来替换或追加其中的文件。"""
+
+    files: dict[str, object] = {
+        "categories.json": [PRODUCT_CATEGORY],
+        "products.json": [SIMULATED_PRODUCT],
+        "synonyms.json": {"groups": []},
+    }
+    files.update(overrides or {})
+    directory.mkdir(parents=True, exist_ok=True)
+    for name, payload in files.items():
+        (directory / name).write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return directory

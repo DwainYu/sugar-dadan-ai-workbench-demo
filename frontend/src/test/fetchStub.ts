@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-type Responder = (request: Request) => Response | Promise<Response>
+export type Responder = (request: Request) => Response | Promise<Response>
 
 export interface FetchStub {
   /** 为「方法 + 路径」预设响应；值可以是响应体，或一个返回 Response 的函数。 */

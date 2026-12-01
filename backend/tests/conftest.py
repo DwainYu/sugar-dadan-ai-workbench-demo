@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import Settings
+from app.config import DEFAULT_KNOWLEDGE_DIR, Settings
+from app.knowledge.base import KnowledgeBase
 from app.main import create_app
 
 
@@ -32,3 +33,9 @@ def client(settings: Settings) -> Iterator[TestClient]:
     app = create_app(settings)
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture(scope="session")
+def real_knowledge_base() -> KnowledgeBase:
+    """仓库自带的模拟知识库。只读，整个测试会话只加载一次。"""
+    return KnowledgeBase.load(DEFAULT_KNOWLEDGE_DIR)

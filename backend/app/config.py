@@ -19,6 +19,7 @@ MOCK_MODEL_NAME = "mock-simulator-v1"
 APP_NAME = "糖大丹门店 AI 工作台"
 API_TITLE = "糖大丹门店 AI 工作台（演示）API"
 DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+DEFAULT_KNOWLEDGE_DIR = BACKEND_DIR / "data" / "knowledge"
 
 
 class Settings(BaseSettings):
@@ -38,7 +39,7 @@ class Settings(BaseSettings):
     llm_mock_fault: MockFault = "none"
 
     database_path: Path = REPO_ROOT / "var" / "app.db"
-    knowledge_dir: Path = BACKEND_DIR / "data" / "knowledge"
+    knowledge_dir: Path = DEFAULT_KNOWLEDGE_DIR
 
     cors_allow_origins: str = DEFAULT_CORS_ORIGINS
 

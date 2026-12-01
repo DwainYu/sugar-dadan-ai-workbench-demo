@@ -11,9 +11,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import __version__
-from .api import meta
+from .api import knowledge, meta
 from .config import API_TITLE, Settings
 from .errors import register_exception_handlers
+from .knowledge.base import KnowledgeBase
+from .knowledge.errors import KnowledgeBaseError
+from .llm.errors import LLMConfigError
 from .llm.factory import create_llm_client
 
 SECURITY_HEADERS: tuple[tuple[bytes, bytes], ...] = (
@@ -60,6 +63,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     # 在装配阶段构建模型客户端：配置不完整时应用根本起不来，而不是演示到一半才报错。
     app.state.llm = create_llm_client(settings)
+    # 知识库同样在装配阶段校验并载入内存：文件有问题就不启动，并指出是哪一条。
+    # 统一成配置类错误，调用方（启动命令、测试）只需要认识一种启动失败。
+    try:
+        app.state.knowledge = KnowledgeBase.load(settings.knowledge_dir)
+    except KnowledgeBaseError as error:
+        raise LLMConfigError(str(error)) from error
 
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(
@@ -70,4 +79,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     register_exception_handlers(app)
     app.include_router(meta.router, prefix="/api")
+    app.include_router(knowledge.router, prefix="/api")
     return app
