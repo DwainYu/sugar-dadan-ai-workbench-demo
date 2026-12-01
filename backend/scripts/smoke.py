@@ -150,13 +150,49 @@ def check_knowledge_answer(api: Api) -> None:
     expect(isinstance(payload, list) and len(payload) >= 3, f"推荐问题过少：{payload!r}")
 
 
-# 后续每打通一条业务链路（文案生成等），在这里追加一项。
+def check_marketing_generation(api: Api) -> None:
+    status, payload = api.call("GET", "/api/marketing/scenes")
+    expect(status == 200 and isinstance(payload, list) and len(payload) == 3, f"场景：{payload!r}")
+
+    status, payload = api.call("GET", "/api/marketing/catalog")
+    expect(status == 200 and isinstance(payload, list), f"商品目录：{payload!r}")
+    product = pick(payload, 0)
+    request = {
+        "scene": "moments",
+        "product_name": pick(product, "name"),
+        "price": pick(product, "price"),
+    }
+    status, payload = api.call("POST", "/api/marketing/generate", request)
+    expect(status == 200, f"POST /api/marketing/generate 返回 {status}：{payload!r}")
+    expect(pick(payload, "status") == "passed", f"文案应通过校验：{payload!r}")
+    text = pick(payload, "text")
+    if not isinstance(text, str) or not text.strip():
+        expect(False, f"文案为空：{payload!r}")
+        return
+    # 文案里的价格必须来自提交的事实清单
+    price = pick(product, "price")
+    if not isinstance(price, str):
+        expect(False, f"商品目录缺少价格：{product!r}")
+        return
+    expect(
+        all(part.strip() in text for part in price.split("，")),
+        f"文案与事实不符：{payload!r}",
+    )
+
+    status, payload = api.call("POST", "/api/marketing/generate", {"scene": "moments"})
+    expect(status == 422, f"缺少商品名应返回 422，实际 {status}：{payload!r}")
+    request["scene"] = "poster"
+    status, payload = api.call("POST", "/api/marketing/generate", request)
+    expect(status == 422, f"未知场景应返回 422，实际 {status}：{payload!r}")
+
+
 CHECKS: list[tuple[str, Callable[[Api], None]]] = [
     ("健康检查", check_health),
     ("运行信息：演示环境、Mock 模式、数据虚构声明", check_meta),
     ("未知路由返回统一的错误格式", check_unknown_route),
     ("知识库：列表、全文与非法分类的报错", check_knowledge_documents),
     ("知识问答：回答带原文引用、未收录、空白问题报错", check_knowledge_answer),
+    ("文案生成：三种场景、商品目录、生成并校验、非法输入报错", check_marketing_generation),
 ]
 
 

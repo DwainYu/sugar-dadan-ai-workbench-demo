@@ -9,6 +9,8 @@
 知识问答的模拟方式：条目明细是“标签：内容”的行（价格：22 元/袋…）。
 Mock 找出标签对应问题所问信息（价格、保质期……）的那一行，原样念出来并引用它。
 条目里没有那一行时回答未收录。所以它的回答要么是原文，要么不说。
+
+文案生成的模拟方式：把店员填写的事实清单按场景的格式原样排列，见 `mock_marketing`。
 """
 
 import json
@@ -19,6 +21,7 @@ from app.config import MOCK_MODEL_NAME, MockFault
 from app.knowledge.guard import split_sentences
 from app.llm.base import LLMRequest
 from app.llm.errors import LLMProviderError, LLMTimeoutError
+from app.llm.mock_marketing import marketing_copy
 
 _LABEL = re.compile(r"^\s*(?P<label>[^：:]{1,12})[：:]")
 
@@ -56,7 +59,7 @@ def generate(request: LLMRequest, *, hallucinate: bool) -> dict[str, object]:
         case "knowledge_answer":
             return knowledge_answer(request, hallucinate=hallucinate)
         case "marketing_copy":
-            raise NotImplementedError("Mock 尚未实现文案生成的正常输出")
+            return marketing_copy(dict(request.context), hallucinate=hallucinate)
 
 
 def knowledge_answer(request: LLMRequest, *, hallucinate: bool) -> dict[str, object]:

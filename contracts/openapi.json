@@ -101,6 +101,43 @@
         "title": "AskResponse",
         "type": "object"
       },
+      "CatalogItem": {
+        "description": "可带入文案表单的商品。数据来自知识库的商品条目（虚构）。",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Highlights",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "title": "Price",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "name",
+          "price",
+          "highlights",
+          "source"
+        ],
+        "title": "CatalogItem",
+        "type": "object"
+      },
       "CategoryCount": {
         "properties": {
           "code": {
@@ -122,6 +159,24 @@
           "count"
         ],
         "title": "CategoryCount",
+        "type": "object"
+      },
+      "Choice": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "Choice",
         "type": "object"
       },
       "DocumentDetailResponse": {
@@ -342,6 +397,173 @@
         "title": "DocumentSummary",
         "type": "object"
       },
+      "FactsResponse": {
+        "description": "这次生成所依据的事实清单，原样回传，方便使用者核对。",
+        "properties": {
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Highlights",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "offer": {
+            "default": "",
+            "title": "Offer",
+            "type": "string"
+          },
+          "period": {
+            "default": "",
+            "title": "Period",
+            "type": "string"
+          },
+          "price": {
+            "default": "",
+            "title": "Price",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_name",
+          "price",
+          "highlights",
+          "offer",
+          "period",
+          "note"
+        ],
+        "title": "FactsResponse",
+        "type": "object"
+      },
+      "GenerateRequest": {
+        "description": "店员填写的事实清单。枚举值与场景定义保持一致：新增场景时这里会测试失败。",
+        "properties": {
+          "highlights": {
+            "items": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Highlights",
+            "type": "array"
+          },
+          "length": {
+            "default": "standard",
+            "enum": [
+              "short",
+              "standard",
+              "detailed"
+            ],
+            "title": "Length",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          },
+          "offer": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Offer",
+            "type": "string"
+          },
+          "period": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Period",
+            "type": "string"
+          },
+          "price": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Price",
+            "type": "string"
+          },
+          "product_name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Product Name",
+            "type": "string"
+          },
+          "scene": {
+            "enum": [
+              "moments",
+              "group",
+              "video"
+            ],
+            "title": "Scene",
+            "type": "string"
+          },
+          "tone": {
+            "default": "friendly",
+            "enum": [
+              "friendly",
+              "lively",
+              "professional"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "product_name"
+        ],
+        "title": "GenerateRequest",
+        "type": "object"
+      },
+      "GenerateResponse": {
+        "properties": {
+          "facts": {
+            "$ref": "#/components/schemas/FactsResponse"
+          },
+          "repaired": {
+            "default": false,
+            "title": "Repaired",
+            "type": "boolean"
+          },
+          "scene": {
+            "title": "Scene",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "needs_review"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/ValidationResponse"
+          }
+        },
+        "required": [
+          "scene",
+          "text",
+          "status",
+          "validation",
+          "repaired",
+          "facts"
+        ],
+        "title": "GenerateResponse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -448,6 +670,58 @@
         "title": "MetaResponse",
         "type": "object"
       },
+      "SceneResponse": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "hint": {
+            "title": "Hint",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "suggested_length": {
+            "title": "Suggested Length",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "suggested_length",
+          "hint"
+        ],
+        "title": "SceneResponse",
+        "type": "object"
+      },
+      "StyleOptions": {
+        "properties": {
+          "lengths": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "title": "Lengths",
+            "type": "array"
+          },
+          "tones": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "title": "Tones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tones",
+          "lengths"
+        ],
+        "title": "StyleOptions",
+        "type": "object"
+      },
       "Suggestion": {
         "properties": {
           "label": {
@@ -504,6 +778,63 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "ValidationIssueResponse": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "unverified",
+              "risk"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "category",
+          "text",
+          "message"
+        ],
+        "title": "ValidationIssueResponse",
+        "type": "object"
+      },
+      "ValidationResponse": {
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssueResponse"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "needs_review"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "issues"
+        ],
+        "title": "ValidationResponse",
         "type": "object"
       }
     }
@@ -708,6 +1039,120 @@
         "summary": "Suggestions",
         "tags": [
           "knowledge"
+        ]
+      }
+    },
+    "/api/marketing/catalog": {
+      "get": {
+        "description": "可带入文案表单的商品。只取商品条目里写明的价格，不推测。",
+        "operationId": "catalog_api_marketing_catalog_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogItem"
+                  },
+                  "title": "Response Catalog Api Marketing Catalog Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Catalog",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/generate": {
+      "post": {
+        "description": "生成一篇文案并校验。有未核实事实时自动修正一次；仍未通过则标为 needs_review。",
+        "operationId": "generate_api_marketing_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Generate",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/scenes": {
+      "get": {
+        "operationId": "scenes_api_marketing_scenes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SceneResponse"
+                  },
+                  "title": "Response Scenes Api Marketing Scenes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Scenes",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/style-options": {
+      "get": {
+        "operationId": "style_options_api_marketing_style_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Style Options",
+        "tags": [
+          "marketing"
         ]
       }
     },

@@ -92,6 +92,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/marketing/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Catalog
+         * @description 可带入文案表单的商品。只取商品条目里写明的价格，不推测。
+         */
+        get: operations["catalog_api_marketing_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate
+         * @description 生成一篇文案并校验。有未核实事实时自动修正一次；仍未通过则标为 needs_review。
+         */
+        post: operations["generate_api_marketing_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/scenes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scenes */
+        get: operations["scenes_api_marketing_scenes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/style-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Style Options */
+        get: operations["style_options_api_marketing_style_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meta": {
         parameters: {
             query?: never;
@@ -156,12 +230,35 @@ export interface components {
             sources: components["schemas"]["AnswerSource"][];
             status: components["schemas"]["AnswerStatus"];
         };
+        /**
+         * CatalogItem
+         * @description 可带入文案表单的商品。数据来自知识库的商品条目（虚构）。
+         */
+        CatalogItem: {
+            /** Document Id */
+            document_id: string;
+            /** Highlights */
+            highlights: string[];
+            /** Name */
+            name: string;
+            /** Price */
+            price: string;
+            /** Source */
+            source: string;
+        };
         /** CategoryCount */
         CategoryCount: {
             /** Code */
             code: string;
             /** Count */
             count: number;
+            /** Name */
+            name: string;
+        };
+        /** Choice */
+        Choice: {
+            /** Code */
+            code: string;
             /** Name */
             name: string;
         };
@@ -249,6 +346,102 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * FactsResponse
+         * @description 这次生成所依据的事实清单，原样回传，方便使用者核对。
+         */
+        FactsResponse: {
+            /** Highlights */
+            highlights: string[];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Offer
+             * @default
+             */
+            offer: string;
+            /**
+             * Period
+             * @default
+             */
+            period: string;
+            /**
+             * Price
+             * @default
+             */
+            price: string;
+            /** Product Name */
+            product_name: string;
+        };
+        /**
+         * GenerateRequest
+         * @description 店员填写的事实清单。枚举值与场景定义保持一致：新增场景时这里会测试失败。
+         */
+        GenerateRequest: {
+            /** Highlights */
+            highlights?: string[];
+            /**
+             * Length
+             * @default standard
+             * @enum {string}
+             */
+            length: "short" | "standard" | "detailed";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Offer
+             * @default
+             */
+            offer: string;
+            /**
+             * Period
+             * @default
+             */
+            period: string;
+            /**
+             * Price
+             * @default
+             */
+            price: string;
+            /** Product Name */
+            product_name: string;
+            /**
+             * Scene
+             * @enum {string}
+             */
+            scene: "moments" | "group" | "video";
+            /**
+             * Tone
+             * @default friendly
+             * @enum {string}
+             */
+            tone: "friendly" | "lively" | "professional";
+        };
+        /** GenerateResponse */
+        GenerateResponse: {
+            facts: components["schemas"]["FactsResponse"];
+            /**
+             * Repaired
+             * @default false
+             */
+            repaired: boolean;
+            /** Scene */
+            scene: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "passed" | "needs_review";
+            /** Text */
+            text: string;
+            validation: components["schemas"]["ValidationResponse"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -298,6 +491,24 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** SceneResponse */
+        SceneResponse: {
+            /** Code */
+            code: string;
+            /** Hint */
+            hint: string;
+            /** Name */
+            name: string;
+            /** Suggested Length */
+            suggested_length: number;
+        };
+        /** StyleOptions */
+        StyleOptions: {
+            /** Lengths */
+            lengths: components["schemas"]["Choice"][];
+            /** Tones */
+            tones: components["schemas"]["Choice"][];
+        };
         /** Suggestion */
         Suggestion: {
             /** Label */
@@ -317,6 +528,30 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** ValidationIssueResponse */
+        ValidationIssueResponse: {
+            /** Category */
+            category: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "unverified" | "risk";
+            /** Message */
+            message: string;
+            /** Text */
+            text: string;
+        };
+        /** ValidationResponse */
+        ValidationResponse: {
+            /** Issues */
+            issues: components["schemas"]["ValidationIssueResponse"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "passed" | "needs_review";
         };
     };
     responses: never;
@@ -459,6 +694,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Suggestion"][];
+                };
+            };
+        };
+    };
+    catalog_api_marketing_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogItem"][];
+                };
+            };
+        };
+    };
+    generate_api_marketing_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scenes_api_marketing_scenes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SceneResponse"][];
+                };
+            };
+        };
+    };
+    style_options_api_marketing_style_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StyleOptions"];
                 };
             };
         };

@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import __version__
-from .api import knowledge, meta
+from .api import knowledge, marketing, meta
 from .config import API_TITLE, Settings
 from .errors import register_exception_handlers
 from .knowledge.base import KnowledgeBase
@@ -80,4 +80,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_exception_handlers(app)
     app.include_router(meta.router, prefix="/api")
     app.include_router(knowledge.router, prefix="/api")
+    app.include_router(marketing.router, prefix="/api")
     return app
