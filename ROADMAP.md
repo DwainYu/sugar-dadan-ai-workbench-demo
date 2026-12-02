@@ -11,7 +11,7 @@ T01–T07 已完成：前后端骨架可用一条命令启动，模型适配层�
 | Ticket                                                  | 内容                                              | 状态   | 说明                                                                                                                       |
 | ------------------------------------------------------- | ------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
 | —                                                       | 需求、决策日志、接口清单、界面设计稿              | 完成   | [SPEC](docs/SPEC.md)、[DECISIONS](docs/DECISIONS.md)、[UI-SPEC](docs/UI-SPEC.md)                                           |
-| —                                                       | 能力盘点（Skills / MCP / 本机工具）               | 完成   | 本机没有配置 GitHub MCP 与 CodeGraph MCP，GitHub 相关操作只能用 `gh` CLI；推送与建库需要你授权                             |
+| —                                                       | 能力盘点（Skills / MCP / 本机工具）               | 完成   | 本机没有配置 GitHub MCP 与 CodeGraph MCP，GitHub 相关操作用 `gh` CLI；仓库已推送到 https://github.com/DwainYu/sugar-dadan-ai-workbench-demo（public，默认分支 feat/mvp） |
 | [01](docs/tickets/01-runnable-skeleton.md)              | 可运行骨架：前后端 + 运行信息 + 检查脚本          | 完成   | `npm run dev` 一条命令启动；`npm run check` 13 项检查全过                                                                  |
 | [02](docs/tickets/02-llm-adapter.md)                    | 模型适配层：Mock / OpenAI 兼容 / Anthropic        | 完成   | 三种实现、配置校验、错误归类已有测试覆盖；「编造」故障注入已在知识问答与文案生成两处落地                                   |
 | [03](docs/tickets/03-knowledge-base-and-retrieval.md)   | 模拟知识库、检索、知识库浏览                      | 完成   | 6 个分类 50 条虚构知识；BM25 + 同义词扩展，可解释；词法检索的已知局限记录在 ticket 内                                      |
@@ -49,7 +49,8 @@ T01–T07 已完成：前后端骨架可用一条命令启动，模型适配层�
 - 知识问答的校验器只查数字与引用，不懂语义；Mock 分不清「问流程」和「问条目里没有的事实」；"吃了拉肚子"一类问题的依据排序不理想。明细见 [ticket 04](docs/tickets/04-knowledge-qa-loop.md) 的「已知局限」。
 - 文案校验只做字面核对，不懂"立减 vs 满减"这类语义差别；风险词表不全；Mock 的文案是事实排列而非写作。明细见 [ticket 05](docs/tickets/05-marketing-generation-loop.md) 的「已知局限」。
 - 「已拦截」状态只在后端测试和故障注入下验证过，没有在浏览器里演示；`needs_review` 的界面状态由前端测试覆盖，未专门在浏览器演示。
-- GitHub Actions 的 CI 配置已写好，但仓库还没有推送到 GitHub，**CI 没有实际运行过**。
+- 仓库已推送到 GitHub（public，默认分支 `feat/mvp`）；GitHub Actions 配置已随仓库推送，但**未确认 CI 实际运行结果**。本地 `main` 比 `feat/mvp` 落后 9 个提交，尚未快进或推送。
+- Git 推送时遇到过连接被重置，重试后成功；如果后续 push 失败，通常是网络问题而非权限问题。
 - 真实模型适配器（OpenAI 兼容 / Anthropic）还没有用真实密钥联调过，只在模拟 HTTP 传输下验证了请求组装、响应解析和错误归类。
 - Vite 模板自带的示例图片（`frontend/src/assets/` 与 `frontend/public/` 下的 `react.svg`、`vite.svg`、`hero.png`、`icons.svg`）没有被引用，也没有被删除：自动删除被安全检查拦截，留待你确认后手动删除。它们已在本地 `.git/info/exclude` 中排除，不会进入提交。
 
