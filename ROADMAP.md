@@ -49,7 +49,7 @@ T01–T07 已完成：前后端骨架可用一条命令启动，模型适配层�
 - 知识问答的校验器只查数字与引用，不懂语义；Mock 分不清「问流程」和「问条目里没有的事实」；"吃了拉肚子"一类问题的依据排序不理想。明细见 [ticket 04](docs/tickets/04-knowledge-qa-loop.md) 的「已知局限」。
 - 文案校验只做字面核对，不懂"立减 vs 满减"这类语义差别；风险词表不全；Mock 的文案是事实排列而非写作。明细见 [ticket 05](docs/tickets/05-marketing-generation-loop.md) 的「已知局限」。
 - 「已拦截」状态只在后端测试和故障注入下验证过，没有在浏览器里演示；`needs_review` 的界面状态由前端测试覆盖，未专门在浏览器演示。
-- 仓库已推送到 GitHub（public，默认分支 `main`）；GitHub Actions 配置已随仓库推送，但**未确认 CI 实际运行结果**。本地与远端 `main` 已快进到 `feat/mvp` 的最新提交。
+- 仓库已推送到 GitHub（public，默认分支 `main`）。GitHub Actions 首次运行因 `astral-sh/setup-uv@v10` 无法解析而在 Set up job 失败；已固定到 v10.3.3 的完整 commit SHA（`ccf097e`），重跑成功（42 秒，13 项检查、221/45 测试、评测 7/7 全过）。
 - Git 推送时遇到过连接被重置，重试后成功；如果后续 push 失败，通常是网络问题而非权限问题。
 - 真实模型适配器（OpenAI 兼容 / Anthropic）还没有用真实密钥联调过，只在模拟 HTTP 传输下验证了请求组装、响应解析和错误归类。
 - Vite 模板自带的示例图片（`frontend/src/assets/` 与 `frontend/public/` 下的 `react.svg`、`vite.svg`、`hero.png`、`icons.svg`）没有被引用，也没有被删除：自动删除被安全检查拦截，留待你确认后手动删除。它们已在本地 `.git/info/exclude` 中排除，不会进入提交。
